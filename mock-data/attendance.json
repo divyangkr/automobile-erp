@@ -1,0 +1,342 @@
+[
+  {
+    "id": "ATT-0001",
+    "employeeId": "EMP-0001",
+    "date": "2026-12-01",
+    "status": "present",
+    "createdAt": "2026-12-01T10:15:00.000Z",
+    "updatedAt": "2026-12-01T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0002",
+    "employeeId": "EMP-0002",
+    "date": "2026-12-01",
+    "status": "present",
+    "createdAt": "2026-12-01T10:15:00.000Z",
+    "updatedAt": "2026-12-01T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0003",
+    "employeeId": "EMP-0003",
+    "date": "2026-12-01",
+    "status": "present",
+    "createdAt": "2026-12-01T10:15:00.000Z",
+    "updatedAt": "2026-12-01T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0004",
+    "employeeId": "EMP-0004",
+    "date": "2026-12-01",
+    "status": "present",
+    "createdAt": "2026-12-01T10:15:00.000Z",
+    "updatedAt": "2026-12-01T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0005",
+    "employeeId": "EMP-0005",
+    "date": "2026-12-01",
+    "status": "present",
+    "createdAt": "2026-12-01T10:15:00.000Z",
+    "updatedAt": "2026-12-01T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0006",
+    "employeeId": "EMP-0007",
+    "date": "2026-12-01",
+    "status": "present",
+    "createdAt": "2026-12-01T10:15:00.000Z",
+    "updatedAt": "2026-12-01T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0007",
+    "employeeId": "EMP-0008",
+    "date": "2026-12-01",
+    "status": "present",
+    "createdAt": "2026-12-01T10:15:00.000Z",
+    "updatedAt": "2026-12-01T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0008",
+    "employeeId": "EMP-0001",
+    "date": "2026-12-02",
+    "status": "present",
+    "createdAt": "2026-12-02T10:15:00.000Z",
+    "updatedAt": "2026-12-02T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0009",
+    "employeeId": "EMP-0002",
+    "date": "2026-12-02",
+    "status": "present",
+    "createdAt": "2026-12-02T10:15:00.000Z",
+    "updatedAt": "2026-12-02T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0010",
+    "employeeId": "EMP-0003",
+    "date": "2026-12-02",
+    "status": "present",
+    "createdAt": "2026-12-02T10:15:00.000Z",
+    "updatedAt": "2026-12-02T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0011",
+    "employeeId": "EMP-0004",
+    "date": "2026-12-02",
+    "status": "present",
+    "createdAt": "2026-12-02T10:15:00.000Z",
+    "updatedAt": "2026-12-02T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0012",
+    "employeeId": "EMP-0005",
+    "date": "2026-12-02",
+    "status": "present",
+    "createdAt": "2026-12-02T10:15:00.000Z",
+    "updatedAt": "2026-12-02T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0013",
+    "employeeId": "EMP-0007",
+    "date": "2026-12-02",
+    "status": "present",
+    "createdAt": "2026-12-02T10:15:00.000Z",
+    "updatedAt": "2026-12-02T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0014",
+    "employeeId": "EMP-0008",
+    "date": "2026-12-02",
+    "status": "absent",
+    "notes": "Unwell, informed by phone",
+    "createdAt": "2026-12-02T10:15:00.000Z",
+    "updatedAt": "2026-12-02T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0015",
+    "employeeId": "EMP-0001",
+    "date": "2026-12-03",
+    "status": "present",
+    "createdAt": "2026-12-03T10:15:00.000Z",
+    "updatedAt": "2026-12-03T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0016",
+    "employeeId": "EMP-0002",
+    "date": "2026-12-03",
+    "status": "present",
+    "createdAt": "2026-12-03T10:15:00.000Z",
+    "updatedAt": "2026-12-03T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0017",
+    "employeeId": "EMP-0003",
+    "date": "2026-12-03",
+    "status": "present",
+    "createdAt": "2026-12-03T10:15:00.000Z",
+    "updatedAt": "2026-12-03T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0018",
+    "employeeId": "EMP-0004",
+    "date": "2026-12-03",
+    "status": "present",
+    "createdAt": "2026-12-03T10:15:00.000Z",
+    "updatedAt": "2026-12-03T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0019",
+    "employeeId": "EMP-0005",
+    "date": "2026-12-03",
+    "status": "leave",
+    "notes": "Family function",
+    "createdAt": "2026-12-03T10:15:00.000Z",
+    "updatedAt": "2026-12-03T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0020",
+    "employeeId": "EMP-0007",
+    "date": "2026-12-03",
+    "status": "present",
+    "createdAt": "2026-12-03T10:15:00.000Z",
+    "updatedAt": "2026-12-03T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0021",
+    "employeeId": "EMP-0008",
+    "date": "2026-12-03",
+    "status": "present",
+    "createdAt": "2026-12-03T10:15:00.000Z",
+    "updatedAt": "2026-12-03T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0022",
+    "employeeId": "EMP-0001",
+    "date": "2026-12-04",
+    "status": "present",
+    "createdAt": "2026-12-04T10:15:00.000Z",
+    "updatedAt": "2026-12-04T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0023",
+    "employeeId": "EMP-0002",
+    "date": "2026-12-04",
+    "status": "present",
+    "createdAt": "2026-12-04T10:15:00.000Z",
+    "updatedAt": "2026-12-04T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0024",
+    "employeeId": "EMP-0003",
+    "date": "2026-12-04",
+    "status": "present",
+    "createdAt": "2026-12-04T10:15:00.000Z",
+    "updatedAt": "2026-12-04T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0025",
+    "employeeId": "EMP-0004",
+    "date": "2026-12-04",
+    "status": "present",
+    "createdAt": "2026-12-04T10:15:00.000Z",
+    "updatedAt": "2026-12-04T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0026",
+    "employeeId": "EMP-0005",
+    "date": "2026-12-04",
+    "status": "leave",
+    "notes": "Family function",
+    "createdAt": "2026-12-04T10:15:00.000Z",
+    "updatedAt": "2026-12-04T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0027",
+    "employeeId": "EMP-0007",
+    "date": "2026-12-04",
+    "status": "present",
+    "createdAt": "2026-12-04T10:15:00.000Z",
+    "updatedAt": "2026-12-04T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0028",
+    "employeeId": "EMP-0008",
+    "date": "2026-12-04",
+    "status": "present",
+    "createdAt": "2026-12-04T10:15:00.000Z",
+    "updatedAt": "2026-12-04T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0029",
+    "employeeId": "EMP-0001",
+    "date": "2026-12-05",
+    "status": "present",
+    "createdAt": "2026-12-05T10:15:00.000Z",
+    "updatedAt": "2026-12-05T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0030",
+    "employeeId": "EMP-0002",
+    "date": "2026-12-05",
+    "status": "leave",
+    "notes": "Half day off",
+    "createdAt": "2026-12-05T10:15:00.000Z",
+    "updatedAt": "2026-12-05T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0031",
+    "employeeId": "EMP-0003",
+    "date": "2026-12-05",
+    "status": "present",
+    "createdAt": "2026-12-05T10:15:00.000Z",
+    "updatedAt": "2026-12-05T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0032",
+    "employeeId": "EMP-0004",
+    "date": "2026-12-05",
+    "status": "present",
+    "createdAt": "2026-12-05T10:15:00.000Z",
+    "updatedAt": "2026-12-05T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0033",
+    "employeeId": "EMP-0005",
+    "date": "2026-12-05",
+    "status": "present",
+    "createdAt": "2026-12-05T10:15:00.000Z",
+    "updatedAt": "2026-12-05T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0034",
+    "employeeId": "EMP-0007",
+    "date": "2026-12-05",
+    "status": "present",
+    "createdAt": "2026-12-05T10:15:00.000Z",
+    "updatedAt": "2026-12-05T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0035",
+    "employeeId": "EMP-0008",
+    "date": "2026-12-05",
+    "status": "present",
+    "createdAt": "2026-12-05T10:15:00.000Z",
+    "updatedAt": "2026-12-05T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0036",
+    "employeeId": "EMP-0001",
+    "date": "2026-12-07",
+    "status": "present",
+    "createdAt": "2026-12-07T10:15:00.000Z",
+    "updatedAt": "2026-12-07T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0037",
+    "employeeId": "EMP-0002",
+    "date": "2026-12-07",
+    "status": "present",
+    "createdAt": "2026-12-07T10:15:00.000Z",
+    "updatedAt": "2026-12-07T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0038",
+    "employeeId": "EMP-0003",
+    "date": "2026-12-07",
+    "status": "present",
+    "createdAt": "2026-12-07T10:15:00.000Z",
+    "updatedAt": "2026-12-07T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0039",
+    "employeeId": "EMP-0004",
+    "date": "2026-12-07",
+    "status": "present",
+    "createdAt": "2026-12-07T10:15:00.000Z",
+    "updatedAt": "2026-12-07T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0040",
+    "employeeId": "EMP-0005",
+    "date": "2026-12-07",
+    "status": "present",
+    "createdAt": "2026-12-07T10:15:00.000Z",
+    "updatedAt": "2026-12-07T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0041",
+    "employeeId": "EMP-0007",
+    "date": "2026-12-07",
+    "status": "absent",
+    "createdAt": "2026-12-07T10:15:00.000Z",
+    "updatedAt": "2026-12-07T10:15:00.000Z"
+  },
+  {
+    "id": "ATT-0042",
+    "employeeId": "EMP-0008",
+    "date": "2026-12-07",
+    "status": "present",
+    "createdAt": "2026-12-07T10:15:00.000Z",
+    "updatedAt": "2026-12-07T10:15:00.000Z"
+  }
+]

@@ -1,0 +1,177 @@
+[
+  {
+    "id": "PO-0001",
+    "reference": "PO/26-27/0001",
+    "manufacturer": "Navika Motors",
+    "status": "placed",
+    "orderDate": "2026-11-20",
+    "expectedDeliveryDate": "2026-12-12",
+    "lines": [
+      {
+        "id": 1,
+        "variantId": "VAR-0005",
+        "model": "Hatchback",
+        "variant": "ZX",
+        "colour": "Polar White",
+        "quantity": 2,
+        "unitCost": 734700
+      },
+      {
+        "id": 2,
+        "variantId": "VAR-0002",
+        "model": "Compact SUV",
+        "variant": "ZX AT",
+        "colour": "Ocean Blue",
+        "quantity": 1,
+        "unitCost": 1199700
+      },
+      {
+        "id": 3,
+        "variantId": "VAR-0007",
+        "model": "Mid-size SUV",
+        "variant": "GX AT",
+        "colour": "Midnight Black",
+        "quantity": 1,
+        "unitCost": 1692600
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "lineId": 1,
+        "allocatedOn": "2026-11-28",
+        "vin": "MA1HB21ZXRK000006",
+        "engineNumber": "NVKPHB21000125",
+        "dispatchedOn": "2026-12-04",
+        "dispatchRef": "NVK-DSP-261204-025",
+        "vehicleId": "VEH-0025"
+      },
+      {
+        "id": 2,
+        "lineId": 2,
+        "allocatedOn": "2026-11-28",
+        "vin": "MA1CS33ZXRK000007",
+        "engineNumber": "NVKPCS33000127",
+        "dispatchedOn": "2026-12-04",
+        "dispatchRef": "NVK-DSP-261204-027",
+        "vehicleId": "VEH-0027"
+      },
+      {
+        "id": 3,
+        "lineId": 3,
+        "allocatedOn": "2026-11-28",
+        "vin": "MA1MS52GXRK000006",
+        "engineNumber": "NVKPMS52000129",
+        "dispatchedOn": "2026-12-04",
+        "dispatchRef": "NVK-DSP-261207-029",
+        "vehicleId": "VEH-0029"
+      },
+      {
+        "id": 4,
+        "lineId": 1,
+        "allocatedOn": "2026-12-05",
+        "vin": "MA1HB21ZXRK000012"
+      }
+    ],
+    "notes": "Year-end replenishment, first lot",
+    "createdAt": "2026-11-20T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z"
+  },
+  {
+    "id": "PO-0002",
+    "reference": "PO/26-27/0002",
+    "manufacturer": "Navika Motors",
+    "status": "placed",
+    "orderDate": "2026-12-01",
+    "expectedDeliveryDate": "2026-12-20",
+    "lines": [
+      {
+        "id": 1,
+        "variantId": "VAR-0003",
+        "model": "Compact SUV",
+        "variant": "EV Long Range",
+        "colour": "Pristine White",
+        "quantity": 2,
+        "unitCost": 1626600
+      },
+      {
+        "id": 2,
+        "variantId": "VAR-0007",
+        "model": "Mid-size SUV",
+        "variant": "GX AT",
+        "colour": "Pristine White",
+        "quantity": 1,
+        "unitCost": 1692600
+      },
+      {
+        "id": 3,
+        "variantId": "VAR-0008",
+        "model": "MPV",
+        "variant": "SX",
+        "colour": "Silver Mist",
+        "quantity": 2,
+        "unitCost": 1062000
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "lineId": 1,
+        "allocatedOn": "2026-12-02",
+        "vin": "MA1CS33EVRK000006",
+        "engineNumber": "NVKECS33000126",
+        "dispatchedOn": "2026-12-04",
+        "dispatchRef": "NVK-DSP-261204-026",
+        "vehicleId": "VEH-0026"
+      },
+      {
+        "id": 2,
+        "lineId": 2,
+        "allocatedOn": "2026-12-02",
+        "vin": "MA1MS52GXRK000005",
+        "engineNumber": "NVKPMS52000128",
+        "dispatchedOn": "2026-12-04",
+        "dispatchRef": "NVK-DSP-261204-028",
+        "vehicleId": "VEH-0028"
+      },
+      {
+        "id": 3,
+        "lineId": 1,
+        "allocatedOn": "2026-12-06"
+      }
+    ],
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-06T10:00:00.000Z"
+  },
+  {
+    "id": "PO-0003",
+    "reference": "PO/26-27/0003",
+    "manufacturer": "Navika Motors",
+    "status": "draft",
+    "expectedDeliveryDate": "2027-01-10",
+    "lines": [
+      {
+        "id": 1,
+        "variantId": "VAR-0006",
+        "model": "Mid-size SUV",
+        "variant": "GX",
+        "colour": "Fiery Red",
+        "quantity": 2,
+        "unitCost": 1485000
+      },
+      {
+        "id": 2,
+        "variantId": "VAR-0009",
+        "model": "Sedan",
+        "variant": "VX",
+        "colour": "Pristine White",
+        "quantity": 1,
+        "unitCost": 1030500
+      }
+    ],
+    "units": [],
+    "notes": "Planned for January; confirm with the sales manager",
+    "createdAt": "2026-12-08T10:00:00.000Z",
+    "updatedAt": "2026-12-08T10:00:00.000Z"
+  }
+]

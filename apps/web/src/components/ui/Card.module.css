@@ -1,0 +1,173 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  min-height: 52px;
+  padding: var(--space-3) var(--space-5) 0;
+}
+
+/* Takes the row; the actions wrap below it when the title and description need the room. */
+.heading {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--space-2);
+}
+
+/* A count or fact beside the title, after a thin line: the figure dark and bold, its words quieter. */
+.tag {
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--color-border-strong);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.25rem;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tag strong {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+/* Needs attention: a coloured tag. Squared corners, not a pill. */
+.tagDanger,
+.tagWarning,
+.tagSuccess {
+  padding: 2px var(--space-2);
+  border-left: 0;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.tagDanger strong,
+.tagWarning strong,
+.tagSuccess strong {
+  font-size: inherit;
+  color: inherit;
+}
+
+.tagDanger {
+  background: #fde8e8;
+  color: #b42318;
+}
+
+.tagWarning {
+  background: #fef0c7;
+  color: #93370d;
+}
+
+.tagSuccess {
+  background: #dcfae6;
+  color: #067647;
+}
+
+/* Dashboard: a stripe in the department's colour (set as --accent). */
+.accent {
+  border-top: 5px solid var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--color-border));
+  border-top-color: var(--accent);
+  background: linear-gradient(
+    color-mix(in srgb, var(--accent) 10%, var(--color-surface)),
+    var(--color-surface) 72px
+  );
+}
+
+.title {
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+/* Buttons that wrap on a phone line up with the title. */
+.actions > div {
+  justify-content: flex-start;
+}
+
+/* Fills the card so cards stretched to a row's height keep footers on the bottom edge. */
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.body {
+  padding: var(--space-3) var(--space-5) var(--space-4);
+}
+
+/* No header: the body keeps its full top padding. */
+.card > .body:first-child {
+  padding-top: var(--space-4);
+}
+
+/* Inline-level children (buttons, links) keep their own width inside the flex column. */
+.content > :where(button, a, span) {
+  align-self: flex-start;
+}
+
+/* Phones: less padding, and a heading that is easy to find while scrolling. */
+@media (max-width: 639.98px) {
+  .card {
+    box-shadow: none;
+  }
+
+  .header {
+    min-height: 48px;
+    padding: var(--space-3) var(--space-4) 0;
+  }
+
+  .heading {
+    flex-basis: 10rem;
+  }
+
+  .title {
+    font-size: 1rem;
+    font-weight: 650;
+  }
+
+  .body {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+}
+
+/* "See all 8 →" on the title line. */
+.seeAll {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-primary);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.seeAll:hover {
+  text-decoration: underline;
+}

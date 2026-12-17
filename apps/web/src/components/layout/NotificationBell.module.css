@@ -1,0 +1,199 @@
+/* Bell button with an unread count, and a floating list of the user's notifications. */
+.root {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.bell:hover {
+  color: var(--color-text);
+}
+
+.bell:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.dark {
+  border-color: var(--color-sidebar-hover);
+  background: transparent;
+  color: var(--color-sidebar-text);
+}
+
+.dark:hover {
+  background: var(--color-sidebar-hover);
+  color: var(--color-sidebar-text-active);
+}
+
+/* Squared count tag on the bell's corner. */
+.badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--color-danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.panel {
+  position: fixed;
+  z-index: 60;
+  max-height: min(480px, 70vh);
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 12px 32px rgb(15 23 42 / 0.16);
+  color: var(--color-text);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.heading {
+  margin: 0;
+  font-weight: 650;
+}
+
+.readAll {
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.note,
+.error {
+  margin: 0;
+  padding: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-left: 3px solid transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover {
+  background: var(--color-surface-muted, #f5f6f8);
+}
+
+.unread {
+  border-left-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+}
+
+.wait {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.todo {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.done {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.unread .todo {
+  background: var(--color-surface);
+}
+
+.text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Squared tag beside the time on unread items. */
+.newTag {
+  margin-left: var(--space-2);
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.detail {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.time {
+  font-size: var(--text-xs, 12px);
+  color: var(--color-text-secondary);
+}

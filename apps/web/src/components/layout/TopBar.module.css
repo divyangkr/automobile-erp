@@ -1,0 +1,187 @@
+/* One horizontal bar: brand, section tabs (underlined when active), user. Tablets give the tabs a second row; phones
+   have them in the BottomBar, and the current section's name here. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'brand nav right';
+  align-items: center;
+  column-gap: var(--space-6);
+  max-width: var(--content-max-width);
+  height: var(--header-height);
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+}
+
+.brand {
+  grid-area: brand;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-sidebar-bg);
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.brandName {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.nav {
+  grid-area: nav;
+  align-self: stretch;
+  min-width: 0;
+}
+
+.nav ul {
+  display: flex;
+  gap: var(--space-1);
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 var(--space-3);
+  border-bottom: 2px solid transparent;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  color: var(--color-text);
+}
+
+.tab[aria-current='page'] {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.right {
+  grid-area: right;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Wide screens: the brand, sections and user are all in the Sidebar, so there is no top bar. */
+@media (min-width: 1100px) {
+  .bar {
+    display: none;
+  }
+}
+
+@media (max-width: 1099.98px) {
+  .inner {
+    grid-template-columns: auto auto;
+    grid-template-areas:
+      'brand right'
+      'nav nav';
+    justify-content: space-between;
+    height: auto;
+    padding-top: var(--space-2);
+  }
+
+  .nav {
+    height: 44px;
+    margin: var(--space-1) calc(-1 * var(--space-6)) 0;
+    padding: 0 var(--space-3);
+  }
+}
+
+/* The tabs fill the row here; the user stays at the right-hand end. */
+@media (max-width: 767.98px) {
+  .right {
+    justify-self: end;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .inner {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'brand section right';
+    column-gap: var(--space-3);
+    height: 58px;
+    padding: 0 var(--space-4);
+  }
+
+  .brandName {
+    display: none;
+  }
+
+  .section {
+    grid-area: section;
+    overflow: hidden;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .right {
+    gap: 6px;
+  }
+}
+
+/* "+ Lead": the one quick action, next to the user. */
+.quickAdd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 36px;
+  height: 36px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-sidebar-bg);
+  color: var(--color-sidebar-text-active);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.quickAdd:hover {
+  background: var(--color-sidebar-active);
+}
+
+.quickAdd:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

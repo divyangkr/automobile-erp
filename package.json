@@ -1,0 +1,33 @@
+{
+  "name": "automobile-erp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sample ERP for a single-location, manufacturer-authorised new car dealership in India",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "build:types": "npm run build --workspace @erp/shared-types",
+    "predev": "npm run build:types",
+    "dev": "concurrently --names api,web --prefix-colors blue,green --kill-others-on-fail \"npm run dev --workspace @erp/api\" \"npm run dev --workspace @erp/web\"",
+    "dev:api": "npm run build:types && npm run dev --workspace @erp/api",
+    "dev:web": "npm run build:types && npm run dev --workspace @erp/web",
+    "build": "npm run build:types && npm run build --workspace @erp/api && npm run build --workspace @erp/web",
+    "typecheck": "npm run build:types && npm run typecheck --workspaces --if-present && tsc -p e2e",
+    "test": "npm run build:types && npm run test --workspace @erp/api",
+    "test:ui": "playwright test",
+    "data:reset": "node -e \"require('fs').rmSync('mock-data/.runtime',{recursive:true,force:true});console.log('Mock data reset to the seed files. Restart the API if it is running.')\"",
+    "whatsapp:tunnel": "node scripts/whatsapp-tunnel.mjs",
+    "share": "node scripts/share.mjs",
+    "start": "concurrently --names api,web --prefix-colors blue,green \"npm run start --workspace @erp/api\" \"npm run start --workspace @erp/web\""
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "concurrently": "^10.1.0",
+    "typescript": "~6.0.3"
+  }
+}

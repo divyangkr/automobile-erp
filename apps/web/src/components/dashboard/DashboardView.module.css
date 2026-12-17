@@ -1,0 +1,119 @@
+/* Key figures: revenue and deliveries beside the month's pace; targets across; then stock, service, finance and insurance. */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.metrics > * {
+  min-width: 0;
+}
+
+.metrics > * > section {
+  height: 100%;
+}
+
+.leftStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  grid-column: span 2;
+}
+
+.metrics > .leftStack > section {
+  height: auto;
+}
+
+/* A lone card (e.g. the delivery pipeline beside stock) fills the row. */
+.metrics > .leftStack > section:only-child {
+  flex: 1;
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.paceCell {
+  grid-column: span 2;
+}
+
+.stockCell {
+  grid-column: span 2;
+}
+
+/* The pace chart and the stock blocks grow to fill the height of their row. */
+.paceCell > section,
+.stockCell > section {
+  display: flex;
+  flex-direction: column;
+}
+
+.paceCell > section > div:last-child,
+.stockCell > section > div:last-child {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.gaugeStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.perJob {
+  margin: 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-divider);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.perJob strong {
+  font-size: var(--text-base);
+  font-weight: 650;
+  color: var(--color-text);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+
+/* Narrow tablets: revenue, pace and stock each take a row; service and finance share one. */
+@media (max-width: 899.98px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1099.98px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639.98px) {
+  .metrics {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+  }
+
+  .leftStack,
+  .paceCell,
+  .stockCell {
+    grid-column: auto;
+  }
+}

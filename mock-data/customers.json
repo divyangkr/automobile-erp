@@ -1,0 +1,172 @@
+[
+  {
+    "id": "CUS-0001",
+    "fullName": "Anil Mehta",
+    "phone": "9876501001",
+    "email": "anil.mehta@example.in",
+    "address": "Flat 12, Sunshine Apartments",
+    "city": "Pune",
+    "createdAt": "2026-08-20T09:30:00.000Z",
+    "updatedAt": "2026-08-20T09:30:00.000Z"
+  },
+  {
+    "id": "CUS-0002",
+    "fullName": "Sunita Rao",
+    "phone": "9876501002",
+    "email": "sunita.rao@example.in",
+    "city": "Pimpri-Chinchwad",
+    "createdAt": "2026-08-25T09:30:00.000Z",
+    "updatedAt": "2026-08-25T09:30:00.000Z"
+  },
+  {
+    "id": "CUS-0003",
+    "fullName": "Farhan Shaikh",
+    "phone": "9876501003",
+    "city": "Pune",
+    "createdAt": "2026-09-02T09:30:00.000Z",
+    "updatedAt": "2026-09-02T09:30:00.000Z"
+  },
+  {
+    "id": "CUS-0004",
+    "fullName": "Meera Nair",
+    "phone": "9876501004",
+    "email": "meera.nair@example.in",
+    "address": "14 Laxmi Road",
+    "city": "Hinjewadi",
+    "createdAt": "2026-09-06T09:30:00.000Z",
+    "updatedAt": "2026-09-06T09:30:00.000Z"
+  },
+  {
+    "id": "CUS-0005",
+    "fullName": "Gurpreet Singh",
+    "phone": "9876501005",
+    "city": "Wakad",
+    "createdAt": "2026-09-15T09:30:00.000Z",
+    "updatedAt": "2026-09-15T09:30:00.000Z"
+  },
+  {
+    "id": "CUS-0006",
+    "fullName": "Deepa Kulkarni",
+    "phone": "9876501006",
+    "email": "deepa.k@example.in",
+    "city": "Kothrud",
+    "createdAt": "2026-09-22T09:30:00.000Z",
+    "updatedAt": "2026-09-22T09:30:00.000Z"
+  },
+  {
+    "id": "CUS-0007",
+    "fullName": "Rohan Deshpande",
+    "phone": "9876501007",
+    "email": "rohan.deshpande@example.in",
+    "address": "B-402, Green Meadows",
+    "city": "Baner",
+    "createdAt": "2026-10-01T09:30:00.000Z",
+    "updatedAt": "2026-10-01T09:30:00.000Z"
+  },
+  {
+    "id": "CUS-0008",
+    "fullName": "Ayesha Khan",
+    "phone": "9876501008",
+    "city": "Kondhwa",
+    "createdAt": "2026-10-05T09:30:00.000Z",
+    "updatedAt": "2026-10-05T09:30:00.000Z"
+  },
+  {
+    "id": "CUS-0009",
+    "fullName": "Suresh Pawar",
+    "phone": "9876501009",
+    "city": "Hadapsar",
+    "createdAt": "2026-10-11T09:30:00.000Z",
+    "updatedAt": "2026-10-11T09:30:00.000Z"
+  },
+  {
+    "id": "CUS-0010",
+    "fullName": "Lakshmi Venkatesh",
+    "phone": "9876501010",
+    "email": "lakshmi.v@example.in",
+    "address": "7 Prabhat Road",
+    "city": "Aundh",
+    "createdAt": "2026-10-18T09:30:00.000Z",
+    "updatedAt": "2026-10-18T09:30:00.000Z"
+  },
+  {
+    "id": "CUS-0011",
+    "fullName": "Nikhil Jain",
+    "phone": "9876501011",
+    "email": "nikhil.jain@example.in",
+    "city": "Viman Nagar",
+    "createdAt": "2026-10-24T09:30:00.000Z",
+    "updatedAt": "2026-10-24T09:30:00.000Z"
+  },
+  {
+    "id": "CUS-0012",
+    "fullName": "Pooja Bhosale",
+    "phone": "9876501012",
+    "city": "Kharadi",
+    "createdAt": "2026-10-30T09:30:00.000Z",
+    "updatedAt": "2026-10-30T09:30:00.000Z"
+  },
+  {
+    "id": "CUS-0013",
+    "fullName": "Arjun Reddy",
+    "phone": "9876501013",
+    "email": "arjun.reddy@example.in",
+    "address": "C-11, Silver Oaks",
+    "city": "Magarpatta",
+    "createdAt": "2026-11-04T09:30:00.000Z",
+    "updatedAt": "2026-11-04T09:30:00.000Z"
+  },
+  {
+    "id": "CUS-0014",
+    "fullName": "Shalini Gupta",
+    "phone": "9876501014",
+    "email": "shalini.gupta@example.in",
+    "city": "Camp",
+    "createdAt": "2026-11-09T09:30:00.000Z",
+    "updatedAt": "2026-11-09T09:30:00.000Z"
+  },
+  {
+    "id": "CUS-0015",
+    "fullName": "Manoj Shinde",
+    "phone": "9876501015",
+    "city": "Pimple Saudagar",
+    "createdAt": "2026-11-13T09:30:00.000Z",
+    "updatedAt": "2026-11-13T09:30:00.000Z"
+  },
+  {
+    "id": "CUS-0016",
+    "fullName": "Kiran Joshi",
+    "phone": "9876501016",
+    "email": "kiran.joshi@example.in",
+    "address": "Flat 12, Sunshine Apartments",
+    "city": "Shivajinagar",
+    "createdAt": "2026-11-18T09:30:00.000Z",
+    "updatedAt": "2026-11-18T09:30:00.000Z"
+  },
+  {
+    "id": "CUS-0017",
+    "fullName": "Tanvi Kale",
+    "phone": "9876501017",
+    "city": "Bavdhan",
+    "createdAt": "2026-11-22T09:30:00.000Z",
+    "updatedAt": "2026-11-22T09:30:00.000Z"
+  },
+  {
+    "id": "CUS-0018",
+    "fullName": "Imran Sayyed",
+    "phone": "9876501018",
+    "city": "Wanowrie",
+    "createdAt": "2026-11-26T09:30:00.000Z",
+    "updatedAt": "2026-11-26T09:30:00.000Z"
+  },
+  {
+    "id": "CUS-0019",
+    "fullName": "Ritu Agarwal",
+    "phone": "9876501019",
+    "email": "ritu.agarwal@example.in",
+    "address": "14 Laxmi Road",
+    "city": "Koregaon Park",
+    "createdAt": "2026-11-30T09:30:00.000Z",
+    "updatedAt": "2026-11-30T09:30:00.000Z"
+  }
+]

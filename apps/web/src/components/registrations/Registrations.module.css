@@ -1,0 +1,135 @@
+/* The registration number in the page title, drawn like an Indian number plate: black on white with a dark rim. */
+.plate {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border: 2px solid var(--color-text);
+  border-radius: 4px;
+  background: #ffffff;
+  color: #101828;
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+/* The work on the left; who and which car beside it. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.side {
+  min-width: 0;
+}
+
+.facts {
+  display: grid;
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+}
+
+.facts dt {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.facts dd {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.copyable {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.main .copyable {
+  justify-content: flex-start;
+}
+
+.footnote {
+  margin: var(--space-4) 0 0;
+}
+
+.message {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-success);
+  border-radius: 4px;
+  background: var(--color-surface-muted);
+  font-size: var(--text-sm);
+  white-space: pre-line;
+}
+
+.messageActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.whatsApp {
+  padding: 6px var(--space-3);
+  border-radius: var(--radius-md);
+  background: #0f7b52;
+  color: #ffffff;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.whatsApp:hover {
+  background: #0b6241;
+}
+
+.whatsApp:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* A booking's customer papers, before its registration starts. */
+.papers {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.papersTitle {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+@media (max-width: 1099.98px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639.98px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

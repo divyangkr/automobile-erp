@@ -1,0 +1,491 @@
+[
+  {
+    "id": "REG-0001",
+    "bookingId": "BKG-0001",
+    "customerId": "CUS-0003",
+    "vehicleId": "VEH-0001",
+    "rtoOffice": "MH-12 Pune",
+    "registrationType": "permanent",
+    "insurer": "Demo General Insurance",
+    "policyNumber": "DGI/MC/26/004512",
+    "policyValidFrom": "2026-09-18",
+    "policyValidTo": "2027-09-17",
+    "checklist": [
+      {
+        "key": "form_20",
+        "done": true,
+        "doneOn": "2026-09-17"
+      },
+      {
+        "key": "form_21",
+        "done": true,
+        "doneOn": "2026-09-17"
+      },
+      {
+        "key": "form_22",
+        "done": true,
+        "doneOn": "2026-09-17"
+      },
+      {
+        "key": "invoice",
+        "done": true,
+        "doneOn": "2026-09-17"
+      },
+      {
+        "key": "insurance",
+        "done": true,
+        "doneOn": "2026-09-17"
+      },
+      {
+        "key": "identity_proof",
+        "done": true,
+        "doneOn": "2026-09-17"
+      },
+      {
+        "key": "address_proof",
+        "done": true,
+        "doneOn": "2026-09-17"
+      },
+      {
+        "key": "pan_or_form_60",
+        "done": true,
+        "doneOn": "2026-09-17"
+      },
+      {
+        "key": "form_34",
+        "done": false
+      }
+    ],
+    "status": "approved",
+    "applicationNumber": "MH26091800142",
+    "submittedOn": "2026-09-18",
+    "decidedOn": "2026-09-19",
+    "feeAmount": 75400,
+    "feePaidOn": "2026-09-18",
+    "feeReceipt": "RTO-FEE-260918-0142",
+    "registrationNumber": "MH12VK4521",
+    "numberAllottedOn": "2026-09-19",
+    "rcGeneratedOn": "2026-09-26",
+    "rcReceivedOn": "2026-10-01",
+    "remarks": [],
+    "history": [
+      {
+        "kind": "preparing",
+        "on": "2026-09-16",
+        "note": "Registration started",
+        "source": "manual",
+        "by": "Priya Sharma"
+      },
+      {
+        "kind": "fee_paid",
+        "on": "2026-09-18",
+        "source": "manual",
+        "by": "Priya Sharma"
+      },
+      {
+        "kind": "submitted",
+        "on": "2026-09-18",
+        "source": "manual",
+        "by": "Priya Sharma"
+      },
+      {
+        "kind": "approved",
+        "on": "2026-09-19",
+        "source": "manual",
+        "by": "Priya Sharma"
+      },
+      {
+        "kind": "number_allotted",
+        "on": "2026-09-19",
+        "note": "MH12VK4521",
+        "source": "manual",
+        "by": "Priya Sharma"
+      },
+      {
+        "kind": "rc_generated",
+        "on": "2026-09-26",
+        "source": "manual",
+        "by": "Priya Sharma"
+      },
+      {
+        "kind": "rc_received",
+        "on": "2026-10-01",
+        "source": "manual",
+        "by": "Priya Sharma"
+      }
+    ],
+    "createdAt": "2026-09-16T05:00:00.000Z",
+    "updatedAt": "2026-10-01T06:00:00.000Z"
+  },
+  {
+    "id": "REG-0002",
+    "bookingId": "BKG-0008",
+    "customerId": "CUS-0010",
+    "vehicleId": "VEH-0008",
+    "rtoOffice": "MH-12 Pune",
+    "registrationType": "permanent",
+    "hypothecatedTo": "Demo Bank Ltd",
+    "insurer": "Sample Assurance Co",
+    "policyNumber": "SAC-PV-2610-88231",
+    "policyValidFrom": "2026-10-30",
+    "policyValidTo": "2027-10-29",
+    "checklist": [
+      {
+        "key": "form_20",
+        "done": true,
+        "doneOn": "2026-10-29"
+      },
+      {
+        "key": "form_21",
+        "done": true,
+        "doneOn": "2026-10-29"
+      },
+      {
+        "key": "form_22",
+        "done": true,
+        "doneOn": "2026-10-29"
+      },
+      {
+        "key": "invoice",
+        "done": true,
+        "doneOn": "2026-10-29"
+      },
+      {
+        "key": "insurance",
+        "done": true,
+        "doneOn": "2026-10-29"
+      },
+      {
+        "key": "identity_proof",
+        "done": true,
+        "doneOn": "2026-10-29"
+      },
+      {
+        "key": "address_proof",
+        "done": true,
+        "doneOn": "2026-10-29"
+      },
+      {
+        "key": "pan_or_form_60",
+        "done": true,
+        "doneOn": "2026-10-29"
+      },
+      {
+        "key": "form_34",
+        "done": true,
+        "doneOn": "2026-10-29"
+      }
+    ],
+    "status": "approved",
+    "applicationNumber": "MH26103000377",
+    "submittedOn": "2026-10-30",
+    "decidedOn": "2026-10-31",
+    "feeAmount": 175500,
+    "feePaidOn": "2026-10-30",
+    "feeReceipt": "RTO-FEE-261030-0377",
+    "registrationNumber": "MH12WD7710",
+    "numberAllottedOn": "2026-10-31",
+    "rcGeneratedOn": "2026-11-12",
+    "remarks": [],
+    "history": [
+      {
+        "kind": "preparing",
+        "on": "2026-10-27",
+        "note": "Registration started",
+        "source": "manual",
+        "by": "Priya Sharma"
+      },
+      {
+        "kind": "fee_paid",
+        "on": "2026-10-30",
+        "source": "manual",
+        "by": "Priya Sharma"
+      },
+      {
+        "kind": "submitted",
+        "on": "2026-10-30",
+        "source": "manual",
+        "by": "Priya Sharma"
+      },
+      {
+        "kind": "approved",
+        "on": "2026-10-31",
+        "source": "manual",
+        "by": "Priya Sharma"
+      },
+      {
+        "kind": "number_allotted",
+        "on": "2026-10-31",
+        "note": "MH12WD7710",
+        "source": "manual",
+        "by": "Priya Sharma"
+      },
+      {
+        "kind": "rc_generated",
+        "on": "2026-11-12",
+        "source": "manual",
+        "by": "Priya Sharma"
+      }
+    ],
+    "createdAt": "2026-10-27T05:00:00.000Z",
+    "updatedAt": "2026-11-12T06:00:00.000Z"
+  },
+  {
+    "id": "REG-0003",
+    "bookingId": "BKG-0011",
+    "customerId": "CUS-0002",
+    "vehicleId": "VEH-0011",
+    "rtoOffice": "MH-12 Pune",
+    "registrationType": "permanent",
+    "hypothecatedTo": "Demo Bank Ltd",
+    "insurer": "Demo General Insurance",
+    "policyNumber": "DGI/MC/26/007960",
+    "policyValidFrom": "2026-11-28",
+    "policyValidTo": "2027-11-27",
+    "checklist": [
+      {
+        "key": "form_20",
+        "done": true,
+        "doneOn": "2026-11-27"
+      },
+      {
+        "key": "form_21",
+        "done": true,
+        "doneOn": "2026-11-27"
+      },
+      {
+        "key": "form_22",
+        "done": true,
+        "doneOn": "2026-11-27"
+      },
+      {
+        "key": "invoice",
+        "done": true,
+        "doneOn": "2026-11-27"
+      },
+      {
+        "key": "insurance",
+        "done": true,
+        "doneOn": "2026-11-27"
+      },
+      {
+        "key": "identity_proof",
+        "done": true,
+        "doneOn": "2026-11-27"
+      },
+      {
+        "key": "address_proof",
+        "done": true,
+        "doneOn": "2026-11-27"
+      },
+      {
+        "key": "pan_or_form_60",
+        "done": true,
+        "doneOn": "2026-11-27"
+      },
+      {
+        "key": "form_34",
+        "done": true,
+        "doneOn": "2026-11-27"
+      }
+    ],
+    "status": "pending",
+    "applicationNumber": "MH26112800509",
+    "submittedOn": "2026-11-28",
+    "feeAmount": 75400,
+    "feePaidOn": "2026-11-28",
+    "feeReceipt": "RTO-FEE-261128-0509",
+    "remarks": [
+      {
+        "id": 1,
+        "recordedOn": "2026-12-02",
+        "text": "Address on the identity proof does not match the application",
+        "objection": true,
+        "source": "manual"
+      }
+    ],
+    "history": [
+      {
+        "kind": "preparing",
+        "on": "2026-11-25",
+        "note": "Registration started",
+        "source": "manual",
+        "by": "Priya Sharma"
+      },
+      {
+        "kind": "fee_paid",
+        "on": "2026-11-28",
+        "source": "manual",
+        "by": "Priya Sharma"
+      },
+      {
+        "kind": "submitted",
+        "on": "2026-11-28",
+        "source": "manual",
+        "by": "Priya Sharma"
+      },
+      {
+        "kind": "pending",
+        "on": "2026-12-02",
+        "note": "Objection raised by the RTO",
+        "source": "manual",
+        "by": "Priya Sharma"
+      }
+    ],
+    "createdAt": "2026-11-25T05:00:00.000Z",
+    "updatedAt": "2026-12-02T06:00:00.000Z"
+  },
+  {
+    "id": "REG-0004",
+    "bookingId": "BKG-0012",
+    "customerId": "CUS-0013",
+    "vehicleId": "VEH-0012",
+    "rtoOffice": "MH-12 Pune",
+    "registrationType": "permanent",
+    "insurer": "Sample Assurance Co",
+    "policyNumber": "SAC-PV-2611-90417",
+    "policyValidFrom": "2026-11-24",
+    "policyValidTo": "2027-11-23",
+    "checklist": [
+      {
+        "key": "form_20",
+        "done": true,
+        "doneOn": "2026-12-03"
+      },
+      {
+        "key": "form_21",
+        "done": true,
+        "doneOn": "2026-12-03"
+      },
+      {
+        "key": "form_22",
+        "done": true,
+        "doneOn": "2026-12-03"
+      },
+      {
+        "key": "invoice",
+        "done": true,
+        "doneOn": "2026-12-03"
+      },
+      {
+        "key": "insurance",
+        "done": true,
+        "doneOn": "2026-12-03"
+      },
+      {
+        "key": "identity_proof",
+        "done": true,
+        "doneOn": "2026-12-03"
+      },
+      {
+        "key": "address_proof",
+        "done": true,
+        "doneOn": "2026-12-03"
+      },
+      {
+        "key": "pan_or_form_60",
+        "done": true,
+        "doneOn": "2026-12-03"
+      },
+      {
+        "key": "form_34",
+        "done": false
+      }
+    ],
+    "status": "submitted",
+    "applicationNumber": "MH26120400611",
+    "submittedOn": "2026-12-04",
+    "feeAmount": 200200,
+    "feePaidOn": "2026-12-04",
+    "feeReceipt": "RTO-FEE-261204-0611",
+    "remarks": [],
+    "history": [
+      {
+        "kind": "preparing",
+        "on": "2026-11-24",
+        "note": "Registration started",
+        "source": "manual",
+        "by": "Vikram Joshi"
+      },
+      {
+        "kind": "fee_paid",
+        "on": "2026-12-04",
+        "source": "manual",
+        "by": "Vikram Joshi"
+      },
+      {
+        "kind": "submitted",
+        "on": "2026-12-04",
+        "source": "manual",
+        "by": "Vikram Joshi"
+      }
+    ],
+    "createdAt": "2026-11-24T05:00:00.000Z",
+    "updatedAt": "2026-12-04T06:00:00.000Z"
+  },
+  {
+    "id": "REG-0005",
+    "bookingId": "BKG-0013",
+    "customerId": "CUS-0001",
+    "vehicleId": "VEH-0013",
+    "rtoOffice": "MH-12 Pune",
+    "registrationType": "permanent",
+    "insurer": "Demo General Insurance",
+    "checklist": [
+      {
+        "key": "form_20",
+        "done": false
+      },
+      {
+        "key": "form_21",
+        "done": true,
+        "doneOn": "2026-12-06"
+      },
+      {
+        "key": "form_22",
+        "done": true,
+        "doneOn": "2026-12-06"
+      },
+      {
+        "key": "invoice",
+        "done": true,
+        "doneOn": "2026-12-06"
+      },
+      {
+        "key": "insurance",
+        "done": false
+      },
+      {
+        "key": "identity_proof",
+        "done": true,
+        "doneOn": "2026-12-06"
+      },
+      {
+        "key": "address_proof",
+        "done": false
+      },
+      {
+        "key": "pan_or_form_60",
+        "done": false
+      },
+      {
+        "key": "form_34",
+        "done": false
+      }
+    ],
+    "status": "preparing",
+    "feeAmount": 126000,
+    "remarks": [],
+    "history": [
+      {
+        "kind": "preparing",
+        "on": "2026-12-06",
+        "note": "Registration started",
+        "source": "manual",
+        "by": "Priya Sharma"
+      }
+    ],
+    "createdAt": "2026-12-06T05:00:00.000Z",
+    "updatedAt": "2026-12-06T06:00:00.000Z"
+  }
+]

@@ -1,0 +1,52 @@
+/* A status is a coloured dot and a word, never a pill. Amber and red words are in their colour and bolder, so they stand out. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--color-text);
+  vertical-align: middle;
+}
+
+.badge::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #98a2b3;
+}
+
+.info::before {
+  background: #257de0;
+}
+
+.success::before {
+  background: #00a383;
+}
+
+.warning {
+  font-weight: 600;
+  color: #93370d;
+}
+
+.warning::before {
+  background: #f2a600;
+}
+
+.danger {
+  font-weight: 600;
+  color: #b42318;
+}
+
+.danger::before {
+  background: #dc3c3d;
+}
+
+/* In tables and phone lists the word takes the row's size and weight unless it needs attention. */
+:is(td, [data-row]) :is(.neutral, .info, .success) {
+  font-weight: 400;
+}

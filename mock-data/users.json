@@ -1,0 +1,57 @@
+[
+  {
+    "id": "USR-0001",
+    "name": "Rajesh Kulkarni",
+    "email": "admin@demomotors.in",
+    "role": "admin",
+    "employeeId": "EMP-0001",
+    "active": true,
+    "passwordHash": "scrypt$H3jlvrLnGM7gxVk2bDy_xA$O_xxZuKx8BqTfEOmAaLG_TbCkSpWpeng68QNWoQrx8t383T8vreGICKN3hNvoyBD0KcKp8FQgb7ll3NZZ0Ftog",
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  },
+  {
+    "id": "USR-0002",
+    "name": "Priya Sharma",
+    "email": "priya.sharma@demomotors.in",
+    "role": "sales_executive",
+    "employeeId": "EMP-0002",
+    "active": true,
+    "passwordHash": "scrypt$g5u-AWOmVYJuxHfAH0bq0A$y9fktfLg8nGqFyJmyK2JP5dRxhXx2I2_dS1nZokkKx2nuiQSJbiyv5X6i2rWdufWL5T4ud-X2m8fAbxqmsKxuQ",
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  },
+  {
+    "id": "USR-0003",
+    "name": "Amit Patil",
+    "email": "amit.patil@demomotors.in",
+    "role": "inventory_manager",
+    "employeeId": "EMP-0003",
+    "active": true,
+    "passwordHash": "scrypt$9sqAgIUiccqt_rEIzbgdYg$IGvVs9F53TbemRwXFfpgnq5obpX2F_2wc-2JcC9mp-A_x3mpxJXgMBBnsYWTM2YgFVTRgAubGhjS8FL2qeRG4A",
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  },
+  {
+    "id": "USR-0004",
+    "name": "Sneha Iyer",
+    "email": "sneha.iyer@demomotors.in",
+    "role": "accounts_executive",
+    "employeeId": "EMP-0004",
+    "active": true,
+    "passwordHash": "scrypt$jNC_vgSEf__MXNda2ug6oQ$Bk_s2uX72VeFBhJW-dz49k15jPDFJ0TNQfFCwTtwDmJ_mna3ZTct46QuUAnprX5N9Q9LodmlbodeaR405bLlLQ",
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  },
+  {
+    "id": "USR-0005",
+    "name": "Vikram Joshi",
+    "email": "vikram.joshi@demomotors.in",
+    "role": "sales_executive",
+    "employeeId": "EMP-0005",
+    "active": false,
+    "passwordHash": "scrypt$m5opas97TqmHY6VQ1nHLHA$03YR11W5Vv4HLSETscPAeRRX3ciWj4sbtEm3K_cKMXyV-ouEb8gTwTTDh69WJaWyRAaSuGHoXO1tHTyko2meSw",
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  }
+]

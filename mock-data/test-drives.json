@@ -1,0 +1,99 @@
+[
+  {
+    "id": "TD-0001",
+    "leadId": "LEAD-0002",
+    "vehicleId": "VEH-0020",
+    "scheduledOn": "2026-11-05",
+    "scheduledTime": "11:00",
+    "salesExecutiveId": "EMP-0005",
+    "status": "cancelled",
+    "createdAt": "2026-11-03T09:30:00.000Z",
+    "updatedAt": "2026-11-05T09:30:00.000Z"
+  },
+  {
+    "id": "TD-0002",
+    "leadId": "LEAD-0004",
+    "vehicleId": "VEH-0021",
+    "scheduledOn": "2026-11-07",
+    "scheduledTime": "16:00",
+    "salesExecutiveId": "EMP-0005",
+    "status": "completed",
+    "feedback": "Loved the ride quality; asked for the automatic.",
+    "rating": 5,
+    "createdAt": "2026-11-05T09:30:00.000Z",
+    "updatedAt": "2026-11-07T09:30:00.000Z"
+  },
+  {
+    "id": "TD-0003",
+    "leadId": "LEAD-0006",
+    "vehicleId": "VEH-0021",
+    "scheduledOn": "2026-11-22",
+    "scheduledTime": "10:30",
+    "salesExecutiveId": "EMP-0005",
+    "status": "completed",
+    "feedback": "Liked the space. Concerned about the price.",
+    "rating": 4,
+    "createdAt": "2026-11-20T09:30:00.000Z",
+    "updatedAt": "2026-11-22T09:30:00.000Z"
+  },
+  {
+    "id": "TD-0004",
+    "leadId": "LEAD-0013",
+    "vehicleId": "VEH-0019",
+    "scheduledOn": "2026-12-03",
+    "scheduledTime": "17:00",
+    "salesExecutiveId": "EMP-0002",
+    "status": "completed",
+    "feedback": "Impressed by mileage in city traffic.",
+    "rating": 4,
+    "createdAt": "2026-12-01T09:30:00.000Z",
+    "updatedAt": "2026-12-03T09:30:00.000Z"
+  },
+  {
+    "id": "TD-0005",
+    "leadId": "LEAD-0014",
+    "vehicleId": "VEH-0020",
+    "scheduledOn": "2026-12-04",
+    "scheduledTime": "12:00",
+    "salesExecutiveId": "EMP-0002",
+    "status": "completed",
+    "feedback": "Liked the drive; wants the automatic with a sunroof.",
+    "rating": 4,
+    "createdAt": "2026-12-02T09:30:00.000Z",
+    "updatedAt": "2026-12-04T09:30:00.000Z"
+  },
+  {
+    "id": "TD-0006",
+    "leadId": "LEAD-0016",
+    "vehicleId": "VEH-0020",
+    "scheduledOn": "2026-12-09",
+    "scheduledTime": "11:00",
+    "salesExecutiveId": "EMP-0005",
+    "status": "scheduled",
+    "createdAt": "2026-12-07T09:30:00.000Z",
+    "updatedAt": "2026-12-07T09:30:00.000Z"
+  },
+  {
+    "id": "TD-0007",
+    "leadId": "LEAD-0015",
+    "customerId": "CUS-0005",
+    "vehicleId": "VEH-0020",
+    "scheduledOn": "2026-12-10",
+    "scheduledTime": "15:30",
+    "salesExecutiveId": "EMP-0005",
+    "status": "scheduled",
+    "createdAt": "2026-12-08T09:30:00.000Z",
+    "updatedAt": "2026-12-08T09:30:00.000Z"
+  },
+  {
+    "id": "TD-0008",
+    "leadId": "LEAD-0008",
+    "vehicleId": "VEH-0021",
+    "scheduledOn": "2026-12-12",
+    "scheduledTime": "10:00",
+    "salesExecutiveId": "EMP-0002",
+    "status": "scheduled",
+    "createdAt": "2026-12-10T09:30:00.000Z",
+    "updatedAt": "2026-12-10T09:30:00.000Z"
+  }
+]

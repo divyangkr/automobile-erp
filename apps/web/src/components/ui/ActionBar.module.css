@@ -1,0 +1,37 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+@media (max-width: 639.98px) {
+  .bar {
+    position: fixed;
+    z-index: 18;
+    right: 0;
+    bottom: var(--phone-nav);
+    left: 0;
+    flex-wrap: nowrap;
+    margin: 0;
+    padding: 10px var(--space-4);
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: 0 -4px 12px rgba(16, 24, 40, 0.06);
+  }
+
+  .bar > * {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    padding: 0 var(--space-2);
+    font-size: var(--text-base);
+    font-weight: 600;
+  }
+
+  /* No room for an add button's plus beside the others. */
+  .bar > *::before {
+    display: none;
+  }
+}

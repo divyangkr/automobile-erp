@@ -1,0 +1,165 @@
+/* The Leads / Bookings tabs, then the board. */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* One column per stage; the board scrolls sideways when the screen is narrower. */
+.board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(15rem, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+  overflow-x: auto;
+  padding-bottom: var(--space-2);
+  scroll-snap-type: x proximity;
+}
+
+/* A white column with a stripe in the stage's colour (set as --stage). */
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--stage);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  scroll-snap-align: start;
+}
+
+.columnHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: var(--space-3) var(--space-4);
+}
+
+.columnHead h2 {
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+
+/* Plain text, not tags: the count beside the stage name, how many are late on the right. */
+.count {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.columnLate {
+  margin-left: auto;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: #b42318;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-3);
+  list-style: none;
+}
+
+/* The whole card is the link. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--stage) 60%, var(--color-border));
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.card:hover .name {
+  color: var(--color-primary);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.cardLate {
+  box-shadow: inset 3px 0 0 #d92d20;
+}
+
+.cardLate:hover {
+  box-shadow:
+    inset 3px 0 0 #d92d20,
+    var(--shadow-sm);
+}
+
+.name {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vehicle {
+  overflow: hidden;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: 6px;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.owner {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.late {
+  font-weight: 600;
+  color: #b42318;
+}
+
+.none {
+  margin: 0 var(--space-3) var(--space-3);
+  padding: var(--space-4);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 639.98px) {
+  .board {
+    grid-auto-columns: 82%;
+    scroll-snap-type: x mandatory;
+  }
+}

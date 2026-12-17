@@ -1,0 +1,217 @@
+/* ---------- Design tokens ---------- */
+:root {
+  --color-bg: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f9fafb;
+  --color-border: #e4e7ec;
+  --color-border-strong: #d0d5dd;
+  /* Between table rows, and the row under the pointer. */
+  --color-divider: #eef0f4;
+  --color-row-hover: #f5f8fd;
+
+  --color-text: #101828;
+  --color-text-secondary: #475467;
+  --color-text-muted: #667085;
+
+  --color-primary: #1f4fd1;
+  --color-primary-hover: #1a43b3;
+  --color-primary-soft: #eef3ff;
+
+  --color-success: #067647;
+  --color-success-soft: #ecfdf3;
+  --color-warning: #b54708;
+  --color-warning-soft: #fffaeb;
+  --color-danger: #b42318;
+  --color-danger-soft: #fef3f2;
+
+  --color-sidebar-bg: #111827;
+  --color-sidebar-text: #c4c9d4;
+  --color-sidebar-text-active: #ffffff;
+  --color-sidebar-hover: #1f2937;
+  --color-sidebar-active: #273449;
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  /* Phones: cards, search and floating actions. */
+  --radius-phone: 14px;
+
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-overlay: 0 12px 24px rgba(16, 24, 40, 0.18);
+
+  --header-height: 60px;
+  --content-max-width: 1600px;
+  --sidebar-width: 220px;
+  /* Phones: the height of the bottom bar. */
+  --phone-nav: 62px;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
+/*
+ * Phones: a list's main action floats above the bottom bar (data-phone-fab); a record's next step has its button in a bar
+ * on top of it (data-phone-bar). Rows of chips (data-swipe) swipe sideways and fade on the side that has more.
+ */
+@media (max-width: 639.98px) {
+  :root {
+    --radius-lg: var(--radius-phone);
+  }
+
+  [data-phone-fab],
+  [data-phone-bar] {
+    position: fixed;
+    z-index: 18;
+    right: 0;
+    bottom: var(--phone-nav);
+  }
+
+  [data-phone-fab] {
+    right: var(--space-4);
+    margin-bottom: 14px;
+  }
+
+  [data-phone-fab] > button {
+    height: 50px;
+    padding: 0 18px;
+    border-radius: var(--radius-phone);
+    font-size: var(--text-base);
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(16, 24, 40, 0.28);
+  }
+
+  [data-phone-fab] > button::before {
+    width: 15px;
+    height: 15px;
+    margin-right: 2px;
+    background:
+      linear-gradient(currentcolor, currentcolor) center / 15px 2px no-repeat,
+      linear-gradient(currentcolor, currentcolor) center / 2px 15px no-repeat;
+    content: '';
+  }
+
+  [data-phone-bar] {
+    left: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    padding: 10px var(--space-4);
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: 0 -4px 12px rgba(16, 24, 40, 0.06);
+  }
+
+  [data-phone-bar] > * {
+    flex: 1;
+    height: 46px;
+    font-size: var(--text-base);
+    font-weight: 600;
+  }
+
+  /* Twice, to win over the component's own wrapping. */
+  [data-swipe][data-swipe] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  [data-swipe]::-webkit-scrollbar {
+    display: none;
+  }
+
+  [data-swipe] > * {
+    flex: none;
+  }
+
+  [data-swipe][data-more='end'] {
+    mask-image: linear-gradient(to left, transparent, #000 56px);
+  }
+
+  [data-swipe][data-more='start'] {
+    mask-image: linear-gradient(to right, transparent, #000 56px);
+  }
+
+  [data-swipe][data-more='both'] {
+    mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+  }
+}
+

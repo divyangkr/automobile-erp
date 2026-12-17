@@ -1,0 +1,37 @@
+[
+  {
+    "id": "DEP-0001",
+    "name": "Administration",
+    "description": "Management, HR and front office",
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  },
+  {
+    "id": "DEP-0002",
+    "name": "Sales",
+    "description": "Showroom sales consultants; quotations, bookings and deliveries",
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  },
+  {
+    "id": "DEP-0003",
+    "name": "Accounts",
+    "description": "Invoices, payments and expenses",
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  },
+  {
+    "id": "DEP-0004",
+    "name": "Inventory",
+    "description": "Vehicle stock, receiving and the yard",
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  },
+  {
+    "id": "DEP-0005",
+    "name": "Service",
+    "description": "Workshop and service advisors",
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  }
+]

@@ -1,0 +1,57 @@
+[
+  {
+    "id": "GST-0001",
+    "model": "Hatchback",
+    "gstRate": 18,
+    "cessRate": 0,
+    "notes": "Small car (illustrative)",
+    "createdAt": "2026-09-01T09:30:00.000Z",
+    "updatedAt": "2026-09-01T09:30:00.000Z"
+  },
+  {
+    "id": "GST-0002",
+    "model": "Compact SUV",
+    "gstRate": 40,
+    "cessRate": 0,
+    "notes": "Illustrative",
+    "createdAt": "2026-09-01T09:30:00.000Z",
+    "updatedAt": "2026-09-01T09:30:00.000Z"
+  },
+  {
+    "id": "GST-0003",
+    "model": "Compact SUV",
+    "fuelType": "electric",
+    "gstRate": 5,
+    "cessRate": 0,
+    "notes": "Electric version (illustrative)",
+    "createdAt": "2026-09-01T09:30:00.000Z",
+    "updatedAt": "2026-09-01T09:30:00.000Z"
+  },
+  {
+    "id": "GST-0004",
+    "model": "Sedan",
+    "gstRate": 40,
+    "cessRate": 0,
+    "notes": "Illustrative",
+    "createdAt": "2026-09-01T09:30:00.000Z",
+    "updatedAt": "2026-09-01T09:30:00.000Z"
+  },
+  {
+    "id": "GST-0005",
+    "model": "Mid-size SUV",
+    "gstRate": 40,
+    "cessRate": 0,
+    "notes": "Illustrative",
+    "createdAt": "2026-09-01T09:30:00.000Z",
+    "updatedAt": "2026-09-01T09:30:00.000Z"
+  },
+  {
+    "id": "GST-0006",
+    "model": "MPV",
+    "gstRate": 40,
+    "cessRate": 0,
+    "notes": "Illustrative",
+    "createdAt": "2026-09-01T09:30:00.000Z",
+    "updatedAt": "2026-09-01T09:30:00.000Z"
+  }
+]

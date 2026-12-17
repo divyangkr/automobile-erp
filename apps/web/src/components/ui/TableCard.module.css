@@ -1,0 +1,101 @@
+/* Title and count, search and filters, main action: one line when there is room. */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  min-height: 56px;
+  padding: var(--space-3) var(--space-5);
+}
+
+.heading {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--space-2);
+  max-width: 100%;
+}
+
+.title {
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.tools {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+}
+
+/* Fields can shrink, so they share the line as long as this much is left. */
+.tools:has([role='search']) {
+  flex-basis: 32rem;
+}
+
+/* CardTabs have their own bar elsewhere; here they sit in the header. */
+.tools > div {
+  padding: 0;
+  border: 0;
+}
+
+/* Search plus three or more filters: too many to share the title's line, so they take a row of their own. */
+.tools:has([role='search'] > :nth-child(4)) {
+  order: 3;
+  flex-basis: 100%;
+  justify-content: flex-start;
+}
+
+.tools:has([role='search'] > :nth-child(4)) [role='search'] {
+  justify-content: flex-start;
+}
+
+.action {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+/* Too narrow for one line: the filters go under the title and the action. */
+@media (max-width: 1099.98px) {
+  .tools,
+  .tools:has([role='search']) {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}
+
+/* Phones: summary card, search and filters, list. */
+.phone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.phoneTools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+@media (max-width: 639.98px) {
+  .header {
+    min-height: 0;
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
+/* The chips stand on the page here, not in a card. */
+.phoneTools > [data-swipe] {
+  padding: 0;
+  border: 0;
+}

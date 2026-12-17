@@ -1,0 +1,101 @@
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 38px;
+  margin-bottom: var(--space-5);
+}
+
+.tabbed {
+  margin-bottom: var(--space-4);
+}
+
+.heading {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--text-2xl);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.description {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* The sub-tab is the title; the count beside it carries the weight. */
+.tabbed .description {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.tabbed .description > span {
+  font-size: var(--text-base);
+  color: inherit;
+}
+
+.tabbed .description > span > span:not(:first-child) {
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+@media (max-width: 719.98px) {
+  .root {
+    min-height: 0;
+  }
+
+  .heading {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .root {
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+
+  .title {
+    font-size: 1.25rem;
+  }
+
+  /* The top bar already says it. */
+  .inBar .title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .tabbed .description,
+  .inBar .description {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+  }
+
+  /* Nothing but its floating action to show. */
+  .inBar:not(:has(.description, [role='group'])),
+  .tabbed:not(:has(.description, [role='group'])) {
+    min-height: 0;
+    margin: 0;
+  }
+}

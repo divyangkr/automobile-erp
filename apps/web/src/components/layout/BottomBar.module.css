@@ -1,0 +1,83 @@
+.bar {
+  position: fixed;
+  z-index: 20;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  height: var(--phone-nav);
+  /* Dark like the desktop sidebar, so it reads as the app's navigation and not as page content. */
+  background: var(--color-sidebar-bg);
+  box-shadow: 0 -4px 16px rgba(16, 24, 40, 0.18);
+}
+
+.item {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-sidebar-text);
+  cursor: pointer;
+}
+
+/* The icon sits in a pill that fills in for the current page. */
+.item svg {
+  box-sizing: content-box;
+  padding: 3px 16px;
+  border-radius: 10px;
+}
+
+.item[aria-current='page'],
+.item[data-current] {
+  font-weight: 600;
+  color: var(--color-sidebar-text-active);
+}
+
+.item[aria-current='page'] svg,
+.item[data-current] svg {
+  background: var(--color-primary);
+}
+
+.item:focus-visible {
+  outline-color: #ffffff;
+  outline-offset: -3px;
+}
+
+.more {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.moreItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 52px;
+  border-top: 1px solid var(--color-divider);
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.more li:first-child .moreItem {
+  border-top: 0;
+}
+
+.moreItem svg {
+  color: var(--color-text-secondary);
+}
+
+.moreItem[aria-current='page'],
+.moreItem[aria-current='page'] svg {
+  font-weight: 600;
+  color: var(--color-primary);
+}

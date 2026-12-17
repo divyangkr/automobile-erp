@@ -1,0 +1,183 @@
+/* Summary card: label, big number, one line of context. Same structure and height in every row. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  height: 100%;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+/* A stripe in the department's colour (set as --accent). */
+.accent {
+  border-top: 5px solid var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--color-border));
+  border-top-color: var(--accent);
+  background: linear-gradient(
+    color-mix(in srgb, var(--accent) 10%, var(--color-surface)),
+    var(--color-surface) 72px
+  );
+}
+
+/* The department name sits at the right of the label, before the hover arrow. */
+.label > span:first-child {
+  margin-right: auto;
+}
+
+.link:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+/* A small arrow on hover (drawn with CSS so the card's text stays label / value / context). */
+.arrow::after {
+  content: '→';
+  color: var(--color-primary);
+  opacity: 0;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+
+.link:hover .arrow::after,
+.link:focus-visible .arrow::after {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+.value {
+  min-height: 2rem;
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.placeholder {
+  display: inline-block;
+  width: 6rem;
+  height: 1.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-border);
+  vertical-align: middle;
+}
+
+/* Wraps rather than being cut off; cards in a row share the tallest height. */
+.context {
+  margin-top: auto;
+  min-height: 1.3rem;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  color: var(--color-text-muted);
+}
+
+.visual {
+  margin-top: auto;
+  padding-top: var(--space-1);
+}
+
+.visual + .context {
+  margin-top: 0;
+}
+
+.visualPlaceholder {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-border);
+}
+
+.failed {
+  border-color: #fecdca;
+}
+
+.errorText {
+  color: var(--color-danger);
+}
+
+.retry {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.retry:hover {
+  text-decoration: underline;
+}
+
+/* Phones: one compact card per line, the figure at the right of its label, so captions have the full width. */
+@media (max-width: 639.98px) {
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px var(--space-3);
+    height: auto;
+    padding: var(--space-3) var(--space-4);
+    box-shadow: none;
+  }
+
+  .label {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .arrow::after {
+    display: none;
+  }
+
+  .value {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    min-height: 0;
+    font-size: 1.375rem;
+  }
+
+  .context {
+    min-height: 0;
+    margin: 0;
+    font-size: 0.8125rem;
+  }
+
+  .visual {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin: 0;
+    padding-top: var(--space-1);
+  }
+
+  .visual + .context {
+    grid-row: 2;
+    grid-column: 1;
+  }
+}

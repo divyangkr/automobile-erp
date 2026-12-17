@@ -1,0 +1,108 @@
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import type { ConfigType } from '@nestjs/config';
+import { copyFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { appConfig } from '../../config/configuration';
+
+/**
+ * Low-level JSON file access for the mock data layer.
+ *
+ * - Each collection is one file: `<runtimeDir>/<collection>.json`, holding an array of records.
+ * - On first use a collection is copied from `<seedDir>/<collection>.json`, so the committed seed files never change.
+ * - Collections are cached in memory after the first read.
+ * - Changes to a collection run one at a time and are written atomically (temp file + rename).
+ *
+ * Only repositories use this class.
+ */
+@Injectable()
+export class JsonFileStore {
+  private readonly logger = new Logger(JsonFileStore.name);
+  private readonly cache = new Map<string, unknown[]>();
+  private readonly queues = new Map<string, Promise<unknown>>();
+  private readonly seedDir: string;
+  private readonly runtimeDir: string;
+
+  constructor(@Inject(appConfig.KEY) config: ConfigType<typeof appConfig>) {
+    this.seedDir = config.data.seedDir;
+    this.runtimeDir = config.data.runtimeDir;
+  }
+
+  /** Returns a deep copy of every record, so callers cannot change the cache by accident. */
+  read<T>(collection: string): Promise<T[]> {
+    return this.enqueue(collection, async () => structuredClone(await this.load<T>(collection)));
+  }
+
+  /**
+   * Runs `change` on the current records and saves what it returns.
+   * Calls for the same collection never overlap, so concurrent requests cannot lose each other's changes.
+   */
+  mutate<T, R>(collection: string, change: (records: T[]) => { records: T[]; result: R }): Promise<R> {
+    return this.enqueue(collection, async () => {
+      const current = await this.load<T>(collection);
+      const { records, result } = change([...current]);
+      await this.save(collection, records);
+      return result;
+    });
+  }
+
+  private enqueue<R>(collection: string, task: () => Promise<R>): Promise<R> {
+    const previous = this.queues.get(collection) ?? Promise.resolve();
+    const next = previous.then(task, task);
+    // Keep the chain alive even if this task fails.
+    this.queues.set(collection, next.catch(() => undefined));
+    return next;
+  }
+
+  private async load<T>(collection: string): Promise<T[]> {
+    const cached = this.cache.get(collection);
+    if (cached) return cached as T[];
+
+    const file = this.runtimeFile(collection);
+    let text: string;
+    try {
+      text = await readFile(file, 'utf8');
+    } catch (error) {
+      if (!isNotFound(error)) throw error;
+      text = await this.seed(collection);
+    }
+
+    const parsed: unknown = JSON.parse(text);
+    if (!Array.isArray(parsed)) {
+      throw new Error(`Data file ${file} must contain a JSON array`);
+    }
+    this.cache.set(collection, parsed);
+    return parsed as T[];
+  }
+
+  private async seed(collection: string): Promise<string> {
+    await mkdir(this.runtimeDir, { recursive: true });
+    const seedFile = path.join(this.seedDir, `${collection}.json`);
+    try {
+      await copyFile(seedFile, this.runtimeFile(collection));
+      this.logger.log(`Seeded "${collection}" from ${seedFile}`);
+    } catch (error) {
+      if (!isNotFound(error)) throw error;
+      // No seed file: start with an empty collection.
+      await writeFile(this.runtimeFile(collection), '[]\n', 'utf8');
+      this.logger.warn(`No seed file for "${collection}"; starting empty`);
+    }
+    return readFile(this.runtimeFile(collection), 'utf8');
+  }
+
+  private async save(collection: string, records: unknown[]): Promise<void> {
+    await mkdir(this.runtimeDir, { recursive: true });
+    const file = this.runtimeFile(collection);
+    const temp = `${file}.${process.pid}.tmp`;
+    await writeFile(temp, `${JSON.stringify(records, null, 2)}\n`, 'utf8');
+    await rename(temp, file);
+    this.cache.set(collection, records);
+  }
+
+  private runtimeFile(collection: string): string {
+    return path.join(this.runtimeDir, `${collection}.json`);
+  }
+}
+
+function isNotFound(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && (error as { code?: string }).code === 'ENOENT';
+}

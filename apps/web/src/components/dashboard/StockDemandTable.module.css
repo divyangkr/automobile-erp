@@ -1,0 +1,9 @@
+.figure {
+  font-weight: 500;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.none {
+  color: var(--color-text-muted);
+}

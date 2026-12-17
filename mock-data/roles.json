@@ -1,0 +1,86 @@
+[
+  {
+    "id": "admin",
+    "name": "Administrator",
+    "description": "Full access to every module, including users, deletion of records and approving payment adjustments.",
+    "permissions": [
+      "customers:read",
+      "customers:write",
+      "customers:delete",
+      "leads:read",
+      "leads:write",
+      "leads:delete",
+      "vehicles:read",
+      "vehicles:write",
+      "vehicles:delete",
+      "bookings:read",
+      "bookings:write",
+      "bookings:delete",
+      "bookings:approve",
+      "invoices:read",
+      "invoices:write",
+      "invoices:delete",
+      "invoices:approve",
+      "payments:read",
+      "payments:write",
+      "payments:delete",
+      "expenses:read",
+      "expenses:write",
+      "expenses:delete",
+      "employees:read",
+      "employees:write",
+      "employees:delete",
+      "users:read",
+      "users:write",
+      "users:delete",
+      "ai:write"
+    ],
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  },
+  {
+    "id": "sales_executive",
+    "name": "Sales Executive",
+    "description": "Manages customers, leads and bookings; can view vehicle stock.",
+    "permissions": [
+      "customers:read",
+      "customers:write",
+      "leads:read",
+      "leads:write",
+      "vehicles:read",
+      "bookings:read",
+      "bookings:write"
+    ],
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  },
+  {
+    "id": "inventory_manager",
+    "name": "Inventory Manager",
+    "description": "Manages vehicle stock; can view bookings.",
+    "permissions": [
+      "vehicles:read",
+      "vehicles:write",
+      "bookings:read"
+    ],
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  },
+  {
+    "id": "accounts_executive",
+    "name": "Accounts Executive",
+    "description": "Manages invoices and payments; can view customers and bookings.",
+    "permissions": [
+      "customers:read",
+      "bookings:read",
+      "invoices:read",
+      "invoices:write",
+      "payments:read",
+      "payments:write",
+      "expenses:read",
+      "expenses:write"
+    ],
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  }
+]

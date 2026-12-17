@@ -1,0 +1,100 @@
+[
+  {
+    "id": "EMP-0001",
+    "fullName": "Rajesh Kulkarni",
+    "designation": "General Manager",
+    "phone": "9822011001",
+    "email": "rajesh.kulkarni@demomotors.in",
+    "joinedOn": "2019-04-01",
+    "departmentId": "DEP-0001",
+    "status": "active",
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z",
+    "address": "Flat 12, Shivaji Nagar, Pune 411005"
+  },
+  {
+    "id": "EMP-0002",
+    "fullName": "Priya Sharma",
+    "designation": "Sales Consultant",
+    "phone": "9822011002",
+    "email": "priya.sharma@demomotors.in",
+    "joinedOn": "2022-06-15",
+    "departmentId": "DEP-0002",
+    "status": "active",
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  },
+  {
+    "id": "EMP-0003",
+    "fullName": "Amit Patil",
+    "designation": "Inventory Manager",
+    "phone": "9822011003",
+    "email": "amit.patil@demomotors.in",
+    "joinedOn": "2020-11-02",
+    "departmentId": "DEP-0004",
+    "status": "active",
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  },
+  {
+    "id": "EMP-0004",
+    "fullName": "Sneha Iyer",
+    "designation": "Accounts Executive",
+    "phone": "9822011004",
+    "email": "sneha.iyer@demomotors.in",
+    "joinedOn": "2021-08-23",
+    "departmentId": "DEP-0003",
+    "status": "active",
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  },
+  {
+    "id": "EMP-0005",
+    "fullName": "Vikram Joshi",
+    "designation": "Sales Consultant",
+    "phone": "9822011005",
+    "email": "vikram.joshi@demomotors.in",
+    "joinedOn": "2023-02-01",
+    "departmentId": "DEP-0002",
+    "status": "active",
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  },
+  {
+    "id": "EMP-0006",
+    "fullName": "Kavita Deshmukh",
+    "designation": "Service Advisor",
+    "phone": "9822011006",
+    "email": "kavita.deshmukh@demomotors.in",
+    "joinedOn": "2021-01-11",
+    "departmentId": "DEP-0005",
+    "status": "inactive",
+    "inactiveFrom": "2026-10-31",
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  },
+  {
+    "id": "EMP-0007",
+    "fullName": "Anjali Mehta",
+    "designation": "Front Office Executive",
+    "phone": "9822011007",
+    "email": "anjali.mehta@demomotors.in",
+    "joinedOn": "2024-07-01",
+    "departmentId": "DEP-0001",
+    "status": "active",
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  },
+  {
+    "id": "EMP-0008",
+    "fullName": "Rahul Gaikwad",
+    "designation": "Yard Supervisor",
+    "phone": "9822011008",
+    "email": "rahul.gaikwad@demomotors.in",
+    "joinedOn": "2025-03-17",
+    "departmentId": "DEP-0004",
+    "status": "active",
+    "createdAt": "2026-01-02T09:30:00.000Z",
+    "updatedAt": "2026-01-02T09:30:00.000Z"
+  }
+]

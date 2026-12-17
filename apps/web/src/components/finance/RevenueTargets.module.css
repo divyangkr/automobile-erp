@@ -1,0 +1,165 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: var(--space-8);
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  --bar: 12px;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.head,
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px var(--space-3);
+}
+
+.name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.figure,
+.note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.note {
+  font-size: var(--text-xs);
+}
+
+.figure strong {
+  font-size: var(--text-2xl);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--color-text);
+}
+
+.tick {
+  display: inline-block;
+  width: 2px;
+  height: 10px;
+  margin-right: 3px;
+  border-radius: 1px;
+  background: var(--color-text);
+  vertical-align: -1px;
+}
+
+.bar {
+  position: relative;
+  display: block;
+  height: var(--bar, 8px);
+  border-radius: 4px;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #257de0;
+}
+
+.pace {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--color-text);
+}
+
+.rows {
+  margin: 0;
+  padding: 0 0 0 var(--space-8);
+  border-left: 1px solid var(--color-border);
+  list-style: none;
+}
+
+/* Same columns on every line, so names, bars and amounts line up. */
+.row {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(3rem, 1fr) 9.5rem 2.5rem 4.75rem;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 46px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--color-divider);
+}
+
+.sample {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.amount {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.amount strong,
+.percent {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.percent {
+  font-size: var(--text-sm);
+  text-align: right;
+}
+
+.status {
+  display: flex;
+}
+
+@media (max-width: 1099.98px) {
+  .root {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .rows {
+    padding: var(--space-2) 0 0;
+    border-top: 1px solid var(--color-border);
+    border-left: 0;
+  }
+}
+
+/* Phones: name and amount on one line, the bar with its share and status below. */
+@media (max-width: 639.98px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) 2.5rem 4.75rem;
+    gap: 6px var(--space-3);
+    padding: var(--space-3) 0;
+  }
+
+  .sample {
+    display: inline;
+    margin-left: 6px;
+  }
+
+  .amount {
+    grid-column: 2 / -1;
+  }
+
+  .row .bar {
+    grid-row: 2;
+  }
+}
