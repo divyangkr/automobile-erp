@@ -27,7 +27,7 @@ use. Only the API reads them, through one repository class per collection. The t
 | `attendance.json` | `AttendanceRecord` | `ATT` | Employees | `employeeId`, date, status `present`/`absent`/`leave`, notes. One per employee and date |
 | `customers.json` | `Customer` | `CUS` | CRM | fullName, phone (unique), email, address, city |
 | `leads.json` | `Lead` | `LEAD` | CRM | fullName, phone and/or email, modelOfInterest (free text), source (`walk_in`, `phone`, `website`, `oem_portal`, `referral`, `whatsapp`), status, `assignedToId`, enquiryDate, `customerId?`, convertedOn |
-| `follow-ups.json` | `FollowUp` | `FUP` | CRM | `kind?` (`follow_up` default / `todo`; a to-do's title is its purpose), `leadId` or `customerId`, dueOn, channel, purpose, `assignedToId`, status, completedOn, outcome |
+| `follow-ups.json` | `FollowUp` | `FUP` | CRM | `kind?` (`follow_up` default / `todo`; a to-do's title is its purpose), `leadId` or `customerId`, dueOn, channel, purpose, `assignedToId`, status, completedOn, outcome, `fromWhatsApp?` (picked up from the contact's messages) |
 | `test-drives.json` | `TestDrive` | `TD` | CRM | `leadId` or `customerId`, `vehicleId`, scheduledOn and time, `salesExecutiveId`, status, feedback, rating 1–5 |
 | `vehicle-variants.json` | `VehicleVariant` | `VAR` | Inventory | manufacturer, model + variant (unique), body type, fuel, transmission, `colours[]`, indicative ex-showroom price, specification, active |
 | `vehicles.json` | `Vehicle` | `VEH` | Inventory | `variantId` (model, variant and fuel copied from it), VIN and engine number (unique), colour, manufacturer ref, purchase price, status, expectedOn, receivedOn, inspection |

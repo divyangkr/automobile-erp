@@ -7,12 +7,14 @@ import { whatsappConfig } from './whatsapp.config';
 import { WhatsAppController, WhatsAppWebhookController } from './whatsapp.controller';
 import { WhatsAppEnquiries } from './whatsapp.leads';
 import { JsonWhatsAppLogStore, WHATSAPP_LOG } from './whatsapp.log';
+import { WhatsAppFollowUps } from './whatsapp.follow-ups';
 import { WhatsAppService } from './whatsapp.service';
 
 /**
  * WhatsApp through Twilio (AI-4): webhooks, sending, delivery status, the 24-hour window and handover. Uses the AI
- * module only through ConversationService; the AI module does not know this one exists. Credentials come from the
- * TWILIO_ settings and stay on the server. An enquiry from an unknown number becomes a CRM lead (WhatsAppEnquiries).
+ * module only through ConversationService and FollowUpReader; the AI module does not know this one exists. Credentials come from the
+ * TWILIO_ settings and stay on the server. An enquiry from an unknown number becomes a CRM lead, and
+ * what customers ask staff to do becomes a follow-up (WhatsAppEnquiries, read by the AI module's FollowUpReader).
  */
 @Module({
   imports: [ConfigModule.forFeature(whatsappConfig), AiModule, CrmModule],
@@ -22,6 +24,7 @@ import { WhatsAppService } from './whatsapp.service';
     { provide: WHATSAPP_LOG, useClass: JsonWhatsAppLogStore },
     WhatsAppEnquiries,
     WhatsAppService,
+    WhatsAppFollowUps,
   ],
 })
 export class WhatsAppModule {}

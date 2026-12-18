@@ -1,15 +1,19 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { Customer, Lead, SalesExecutive } from '@erp/shared-types';
+import type { ConversationMessage, Customer, FollowUp, Lead, SalesExecutive } from '@erp/shared-types';
 import { todayInIndia } from '../../common/dates';
+import { FollowUpReader } from '../ai/follow-up-reader';
 import { CrmOverviewService } from '../crm/crm-overview.service';
 import { ACTIVE_LEAD_STATUSES } from '../crm/crm.rules';
 import { CustomersRepository } from '../crm/customers.repository';
 import { FollowUpsRepository } from '../crm/follow-ups.repository';
+import { FollowUpsService } from '../crm/follow-ups.service';
 import { LeadsRepository } from '../crm/leads.repository';
 import { LeadsService } from '../crm/leads.service';
 import { maskNumber } from './whatsapp.messages';
 
 const NOTE_LENGTH = 300;
+/** A new enquiry's first follow-up, until the customer says what they need. */
+const FIRST_PURPOSE = 'Reply to the WhatsApp enquiry';
 
 /** The 10-digit mobile number of an Indian WhatsApp number; undefined for other countries. */
 export function indianMobile(e164: string): string | undefined {
@@ -44,9 +48,20 @@ export function knownName(mobile: string, customers: Pick<Customer, 'phone' | 'f
   );
 }
 
+/** The contact's pending follow-up that WhatsApp messages keep up to date; ones staff planned are never touched. */
+export function openWhatsAppFollowUp(followUps: FollowUp[], contact: { leadId?: string; customerId?: string }): FollowUp | undefined {
+  return followUps.find(
+    (f) =>
+      f.status === 'pending' &&
+      (f.fromWhatsApp === true || f.purpose === FIRST_PURPOSE) &&
+      ((contact.leadId !== undefined && f.leadId === contact.leadId) || (contact.customerId !== undefined && f.customerId === contact.customerId)),
+  );
+}
+
 /**
  * Turns a WhatsApp enquiry from an unknown number into a lead, through CRM's own rules: source WhatsApp, unassigned,
  * given to the sales executive with the fewest open leads, with a follow-up today to reply on WhatsApp. Existing customers and numbers with an open lead are left alone.
+ * Then, for leads and customers alike, notes what they ask staff to do as a follow-up with its description.
  */
 @Injectable()
 export class WhatsAppEnquiries {
@@ -58,6 +73,8 @@ export class WhatsAppEnquiries {
     private readonly customers: CustomersRepository,
     private readonly followUps: FollowUpsRepository,
     private readonly overview: CrmOverviewService,
+    private readonly followUpRules: FollowUpsService,
+    private readonly reader: FollowUpReader,
   ) {}
 
   /** Names for WhatsApp numbers (E.164) that CRM knows. */
@@ -92,8 +109,35 @@ export class WhatsAppEnquiries {
       assignedToId,
       notes: [placeholder ? 'Name not known yet: update it.' : 'Name from the WhatsApp profile: check it.', said && `First message: "${said}"`].filter(Boolean).join(' '),
     });
-    await this.followUps.create({ leadId: lead.id, dueOn: today, channel: 'whatsapp', purpose: 'Reply to the WhatsApp enquiry', assignedToId, status: 'pending' });
+    await this.followUps.create({ leadId: lead.id, dueOn: today, channel: 'whatsapp', purpose: FIRST_PURPOSE, assignedToId, status: 'pending', fromWhatsApp: true });
     this.logger.log(`WhatsApp enquiry from ${maskNumber(contact)} added as lead ${lead.id}${assignedToId ? ` for ${assignedToId}` : ''}`);
     return lead.id;
+  }
+
+  /**
+   * Notes what the customer's latest message asks of staff: updates their open WhatsApp follow-up, or adds one, on
+   * their open lead (else the customer). Returns its ID, or undefined when there was nothing to note.
+   */
+  async noteFollowUp(contact: string, messages: ConversationMessage[]): Promise<string | undefined> {
+    const mobile = indianMobile(contact);
+    if (!mobile) return undefined;
+    const [customers, leads, followUps] = await Promise.all([this.customers.findAll(), this.leadRecords.findAll(), this.followUps.findAll()]);
+    const customerId = customers.find((c) => c.phone === mobile)?.id;
+    const lead = leads
+      .filter((l) => (l.phone === mobile || (customerId !== undefined && l.customerId === customerId)) && ACTIVE_LEAD_STATUSES.includes(l.status))
+      .sort((a, b) => b.enquiryDate.localeCompare(a.enquiryDate))[0];
+    if (!lead && !customerId) return undefined;
+
+    const open = openWhatsAppFollowUp(followUps, { leadId: lead?.id, customerId });
+    const found = await this.reader.read(messages, open?.purpose === FIRST_PURPOSE ? undefined : open);
+    if (!found) return undefined;
+
+    // A lead's follow-up goes to the lead's executive (CRM's rule); a customer's to the least busy one.
+    const saved = open
+      ? await this.followUpRules.update(open.id, { ...found })
+      : await this.followUpRules.create({ ...found, ...(lead ? { leadId: lead.id } : { customerId, assignedToId: leastBusy(await this.overview.salesExecutives(), leads) }) });
+    if (!saved.fromWhatsApp) await this.followUps.update(saved.id, { fromWhatsApp: true });
+    this.logger.log(`Follow-up ${saved.id} ${open ? 'updated' : 'added'} from WhatsApp ${maskNumber(contact)}`);
+    return saved.id;
   }
 }

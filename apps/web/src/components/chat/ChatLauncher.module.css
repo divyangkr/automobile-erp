@@ -466,3 +466,33 @@
   color: var(--color-text-muted);
   overflow-wrap: anywhere;
 }
+
+/* The Tasks view: pending or new. */
+.taskGroups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.taskGroup {
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.taskGroupActive {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.suggestion:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

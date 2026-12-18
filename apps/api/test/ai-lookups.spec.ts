@@ -198,6 +198,14 @@ describe('AI-6 lookups', () => {
       const mine = JSON.stringify(await lookups.run('my_records', {}, '+919876501001'));
       assert.ok(mine.includes('BK/26-27/0013') && mine.includes('Anil Mehta'));
       assert.ok(!mine.includes('BK/26-27/0001"'), "another customer's booking");
+      // A quotation is at the catalogue price, for the writer only, and asking twice does not make two.
+      const asked = { car: 'Sedan VX', colour: null, discount: 50000, exShowroomPrice: 1 };
+      await assert.rejects(lookups.run('send_quotation', asked, '+919876501001'));
+      const quote = () => lookups.run('send_quotation', { car: 'Sedan VX', colour: null }, '+919876501001') as Promise<{ quotation: { number: string; total: number; exShowroomPrice: number } }>;
+      const first = await quote();
+      assert.equal(first.quotation.total, first.quotation.exShowroomPrice);
+      assert.equal((await quote()).quotation.number, first.quotation.number);
+      await assert.rejects(lookups.run('send_quotation', { car: 'Sedan VX', colour: null }, '+919000000000'));
       assert.deepEqual(await lookups.run('my_records', {}, '+919000000000'), { found: false, note: 'No records for this WhatsApp number.' });
       // The tool takes no number: the model cannot choose whose records to read.
       assert.deepEqual(lookups.specs().find((s) => s.name === 'my_records')?.parameters.properties, {});

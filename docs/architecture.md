@@ -1159,6 +1159,17 @@ WhatsApp conversations (AI-4) have no ERP user and cannot be reached through the
   last four digits (staff edit it on the lead), the first message in the notes, and a WhatsApp follow-up due today for
   the same executive. A
   failure is logged and the message is still answered. Existing customers get no automatic lead.
+- **Automatic quotations:** `send_quotation` (`customer-lookups.ts`) is the only thing the agent may save for a customer without
+  staff: for the writer's own number, at the catalogue price (the model gives a car and colour, never an amount), valid 15
+  days, status sent. The same one asked for again that day is reused.
+- **Automatic follow-ups:** every 10 minutes from 09:00 to 20:00 India time, pending WhatsApp follow-ups due today or earlier are
+  written by the agent and sent if the 24-hour window is open, staff have not taken over and the chat has been quiet for 3
+  hours. The follow-up is completed and the next planned in 3 days. Ones that need a person are left to staff.
+- **Sent by staff through the assistant:** `send_whatsapp` (`customers:write`), confirmed on a card; the agent keeps answering
+  afterwards. The AI module reaches the channel through `CustomerMessenger`, which WhatsApp connects to at start-up.
+- **Follow-ups from messages:** after answering (also during a handover), `FollowUpReader` makes one extra small-model call on
+  the last 12 messages. Its JSON is checked (bad or past dates become today) and saved through `FollowUpsService`. One
+  `fromWhatsApp` follow-up per contact is updated while pending. A failure is logged and never affects the reply.
 - The number links the single CRM customer with that mobile, else the single open lead (or the only lead).
 - No text (media only, location): a fixed notice, no agent. Text with attachments: the text is answered.
 - Handover: "talk to a person", "call me" and the like, or an agent failure, stop the agent and send a notice once.

@@ -5,6 +5,7 @@ import { AI_AGENTS, ERP_AGENTS } from './agents';
 import { aiConfig } from './ai.config';
 import { AiController } from './ai.controller';
 import { AiOrchestrator } from './ai.orchestrator';
+import { FollowUpReader } from './follow-up-reader';
 import { AI_PROVIDER, type AiProvider } from './providers/ai-provider';
 import { ConversationContacts } from './conversations/conversation.contacts';
 import { ConversationController } from './conversations/conversation.controller';
@@ -23,6 +24,7 @@ import { DealActions } from './tools/deal-actions';
 import { RegistrationSteps } from './tools/registration-steps';
 import { ErpLookups } from './tools/erp-lookups';
 import { CustomerLookups } from './tools/customer-lookups';
+import { CustomerMessenger } from './tools/customer-messenger';
 import { TOOL_RUNNER } from './tools/tool-runner';
 import { ClaudeProvider } from './providers/claude.provider';
 import { OpenAiProvider } from './providers/openai.provider';
@@ -52,15 +54,17 @@ import { OpenAiProvider } from './providers/openai.provider';
     AgentRegistry,
     { provide: TOOL_RUNNER, useClass: ErpLookups },
     RegistrationSteps,
+    CustomerMessenger,
     DealActions,
     { provide: ACTION_RUNNER, useClass: ErpActions },
     CustomerLookups,
     AiOrchestrator,
+    FollowUpReader,
     { provide: CONVERSATION_STORE, useClass: JsonConversationStore },
     { provide: CONVERSATION_SETTINGS, inject: [aiConfig.KEY], useFactory: (config: ConfigType<typeof aiConfig>) => config },
     ConversationContacts,
     ConversationService,
   ],
-  exports: [AiOrchestrator, AgentRegistry, ConversationService],
+  exports: [AiOrchestrator, AgentRegistry, ConversationService, FollowUpReader, CustomerMessenger],
 })
 export class AiModule {}

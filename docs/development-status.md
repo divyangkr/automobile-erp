@@ -1041,6 +1041,27 @@ deliveries. Details in `docs/architecture.md`, "Employees".
 - **Data:** `registrations.json` (`REG`). Permissions reuse `bookings:*`.
 - **Tests:** `registrations.spec.ts`, API end-to-end, integrity checks, `e2e/10-registrations.spec.ts`, smoke pages.
 
+### WhatsApp: automatic quotations and follow-ups; staff can send through the AI (18 December 2026)
+
+- A customer who asks for a quotation gets one at once at the catalogue price, saved as sent (`send_quotation`). Discounts
+  and on-road prices stay with staff.
+- Due WhatsApp follow-ups are written and sent by the AI (`whatsapp.follow-ups.ts`), then completed with the next one in
+  3 days. Those needing a person stay on the task list.
+- In the ERP chat, "follow up with … on WhatsApp" shows the message on a card; Confirm sends it (`send_whatsapp`).
+- WhatsApp allows free messages only within 24 hours of the customer's last one; after that it stays with staff.
+- Typecheck passes; tried with the real AI on scratch data with sending replaced. Tests added (`whatsapp.spec`,
+  `ai-lookups.spec`); the suites have not been run.
+
+### Follow-ups from WhatsApp; all tasks in the chat (18 December 2026)
+
+- After each WhatsApp message, a small AI call notes what the customer asks of staff (description, date, channel) as a
+  follow-up on their open lead, or on the customer. One per contact, updated while pending; staff's own are not touched.
+  `ai/follow-up-reader.ts`, `WhatsAppEnquiries.noteFollowUp`.
+- The chat's **Tasks** button (Sales and Finance tabs) lists Pending (overdue) and New (today and later) at any time.
+- Overdue demo follow-ups, test drives and delivery dates moved to 19-26 December on the live site and locally.
+- Typecheck passes; tried with the real AI on scratch data and in a browser (desktop and phone). Tests added
+  (`whatsapp.spec`); the suites have not been run.
+
 ### AI runs a whole sale; chat opens with today's tasks (18 December 2026)
 
 - New assistant actions: schedule a follow-up, book an accepted quotation, allocate a car, issue the invoice, hand the car

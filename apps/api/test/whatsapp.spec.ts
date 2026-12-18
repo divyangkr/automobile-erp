@@ -20,7 +20,9 @@ import { formParams, isValidTwilioSignature, twilioSignature } from '../src/modu
 import { TwilioWhatsAppSender, WhatsAppSendError, type OutgoingWhatsApp, type WhatsAppSender } from '../src/modules/whatsapp/twilio.sender';
 import { loadWhatsAppConfig, type WhatsAppConfig } from '../src/modules/whatsapp/whatsapp.config';
 import { JsonWhatsAppLogStore } from '../src/modules/whatsapp/whatsapp.log';
-import { enquiryName, indianMobile, knownName, leastBusy, needsLead } from '../src/modules/whatsapp/whatsapp.leads';
+import { dueOnWhatsApp, isSendingHour } from '../src/modules/whatsapp/whatsapp.follow-ups';
+import { parseFollowUp } from '../src/modules/ai/follow-up-reader';
+import { enquiryName, indianMobile, knownName, leastBusy, needsLead, openWhatsAppFollowUp } from '../src/modules/whatsapp/whatsapp.leads';
 import { isLaterStatus, maskNumber, NOTICES, parseInbound, parseStatus, splitForWhatsApp, toWhatsAppText, wantsPerson } from '../src/modules/whatsapp/whatsapp.messages';
 import { WhatsAppService } from '../src/modules/whatsapp/whatsapp.service';
 import { makeTempDir, SEED_DIR, testConfig } from './helpers';
@@ -82,6 +84,44 @@ async function statusOf(promise: Promise<unknown>): Promise<number> {
   }
   assert.fail('expected a failure');
 }
+
+describe('Follow-ups from WhatsApp', () => {
+  const today = '2026-12-18';
+  it('checks what the model returns', () => {
+    const reply = (dueOn: string, channel = 'call') => JSON.stringify({ needed: true, purpose: ' Call  about the SUV ', dueOn, channel });
+    assert.deepEqual(parseFollowUp(reply('2026-12-21'), today), { purpose: 'Call about the SUV', dueOn: '2026-12-21', channel: 'call' });
+    assert.equal(parseFollowUp(reply('2026-12-01'), today)?.dueOn, today);
+    assert.equal(parseFollowUp(reply('2026-02-31'), today)?.dueOn, today);
+    assert.equal(parseFollowUp(reply('2026-12-21', 'fax'), today)?.channel, 'whatsapp');
+    assert.equal(parseFollowUp('{"needed":false}', today), undefined);
+    assert.equal(parseFollowUp('Sorry, I cannot help.', today), undefined);
+  });
+
+  it('sends only due WhatsApp follow-ups, in working hours', () => {
+    const base = { leadId: 'LEAD-0001', dueOn: today, channel: 'whatsapp' as const, status: 'pending' as const, createdAt: '', updatedAt: '' };
+    const rows = [
+      { ...base, id: 'due' },
+      { ...base, id: 'late', dueOn: '2026-12-17' },
+      { ...base, id: 'later', dueOn: '2026-12-19' },
+      { ...base, id: 'call', channel: 'call' as const },
+      { ...base, id: 'done', status: 'completed' as const },
+      { ...base, id: 'todo', kind: 'todo' as const },
+    ];
+    assert.deepEqual(dueOnWhatsApp(rows, today).map((f) => f.id), ['due', 'late']);
+    assert.equal(isSendingHour(new Date('2026-12-18T03:00:00Z')), false); // 08:30 in India
+    assert.equal(isSendingHour(new Date('2026-12-18T04:00:00Z')), true); // 09:30
+    assert.equal(isSendingHour(new Date('2026-12-18T14:30:00Z')), false); // 20:00
+  });
+
+  it('only picks the pending follow-up that came from WhatsApp', () => {
+    const base = { leadId: 'LEAD-0001', dueOn: today, channel: 'call' as const, createdAt: '', updatedAt: '' };
+    const staff = { ...base, id: 'FUP-1', status: 'pending' as const, purpose: 'Offer' };
+    const done = { ...base, id: 'FUP-2', status: 'completed' as const, fromWhatsApp: true };
+    const open = { ...base, id: 'FUP-3', status: 'pending' as const, fromWhatsApp: true };
+    assert.equal(openWhatsAppFollowUp([staff, done], { leadId: 'LEAD-0001' }), undefined);
+    assert.equal(openWhatsAppFollowUp([staff, done, open], { leadId: 'LEAD-0001' })?.id, 'FUP-3');
+  });
+});
 
 describe('AI-4 WhatsApp', () => {
   before(() => Logger.overrideLogger(false));

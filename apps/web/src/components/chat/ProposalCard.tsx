@@ -12,6 +12,7 @@ import styles from './ChatLauncher.module.css';
 const RECORD: Record<AiProposal['action'], { href: (id: string) => string; open: string }> = {
   add_lead: { href: (id) => `/crm/leads/${id}`, open: 'Open lead' },
   schedule_follow_up: { href: (id) => (id.startsWith('CUS-') ? `/crm/customers/${id}` : `/crm/leads/${id}`), open: 'Open' },
+  send_whatsapp: { href: (id) => `/crm/whatsapp/${id}`, open: 'Open chat' },
   draft_quotation: { href: (id) => `/sales/quotations/${id}`, open: 'Open quotation' },
   create_booking: { href: (id) => `/sales/bookings/${id}`, open: 'Open booking' },
   allocate_vehicle: { href: (id) => `/sales/bookings/${id}`, open: 'Open booking' },
@@ -84,7 +85,7 @@ export function ProposalCard({ conversationId, messageId, proposal, enabled, onD
           </>
         ) : proposal.status === 'confirmed' ? (
           <>
-            <span className={styles.saved}>Saved</span>
+            <span className={styles.saved}>{proposal.action === 'send_whatsapp' ? 'Sent' : 'Saved'}</span>
             <Link href={href(proposal.recordId ?? '')} onClick={onOpen}>
               {open}
             </Link>

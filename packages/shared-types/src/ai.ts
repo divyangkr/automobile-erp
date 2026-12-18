@@ -146,8 +146,16 @@ export interface AiDeliveryRequest {
   deliver: CompleteDeliveryRequest;
 }
 
+/** A WhatsApp message to a lead or customer, sent as shown once confirmed. */
+export interface AiWhatsAppRequest {
+  leadId?: string;
+  customerId?: string;
+  text: string;
+}
+
 export type AiAction =
   | 'add_lead'
+  | 'send_whatsapp'
   | 'schedule_follow_up'
   | 'draft_quotation'
   | 'create_booking'
@@ -169,6 +177,7 @@ export interface AiProposal {
   request:
     | CreateLeadRequest
     | CreateFollowUpRequest
+    | AiWhatsAppRequest
     | CreateQuotationRequest
     | AiBookingRequest
     | AiAllocationRequest
@@ -179,7 +188,7 @@ export interface AiProposal {
   /** replaced: the agent prepared another one after it. */
   status: 'pending' | 'confirmed' | 'cancelled' | 'replaced';
   decidedAt?: IsoDateTime;
-  /** The record made or changed: lead, customer (follow-up), quotation, booking, invoice or registration. */
+  /** The record made or changed: lead, customer (follow-up), quotation, booking, invoice, registration or WhatsApp conversation. */
   recordId?: string;
 }
 

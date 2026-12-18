@@ -94,6 +94,8 @@ export interface FollowUp extends BaseRecord {
   completedOn?: IsoDate;
   /** Notes on what happened, recorded on completion. */
   outcome?: string;
+  /** Picked up from the contact's WhatsApp messages: kept up to date while pending, so they have one at a time. */
+  fromWhatsApp?: boolean;
 }
 
 export interface FollowUpView extends FollowUp {

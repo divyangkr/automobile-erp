@@ -4,6 +4,7 @@ import type {
   AiAllocationRequest,
   AiBookingRequest,
   AiDeliveryRequest,
+  AiWhatsAppRequest,
   BookingView,
   CreateFollowUpRequest,
   CreateInvoiceRequest,
@@ -27,6 +28,7 @@ import { effectiveQuotationStatus, isActiveBooking } from '../../sales/sales.cal
 import { completeDeliverySchema, convertQuotationSchema, PAYMENT_MODES, updateDeliverySchema } from '../../sales/sales.schema';
 import { SalesOverviewService } from '../../sales/sales-overview.service';
 import type { ErpAction, PreparedAction } from './action-runner';
+import { CustomerMessenger } from './customer-messenger';
 import { schemaOf } from './tool-fields';
 
 const CHANNELS: readonly FollowUpChannel[] = ['call', 'whatsapp', 'email', 'visit'];
@@ -47,6 +49,11 @@ interface FollowUpDraft {
   dueOn?: string;
   channel?: FollowUpChannel;
   purpose?: string;
+}
+
+interface WhatsAppDraft {
+  who: string;
+  message: string;
 }
 
 interface BookingDraft {
@@ -81,6 +88,7 @@ export class DealActions {
     private readonly sales: SalesOverviewService,
     private readonly bookings: BookingsService,
     private readonly invoices: InvoicesService,
+    private readonly messenger: CustomerMessenger,
   ) {}
 
   actions(): Record<string, ErpAction> {
@@ -97,6 +105,20 @@ export class DealActions {
         apply: async (request) => {
           const followUp = await this.followUps.create(validate(createFollowUpSchema, request, 'create'));
           return followUp.leadId ?? followUp.customerId!;
+        },
+      },
+      send_whatsapp: {
+        guidance:
+          'Sends your message to a lead or customer on WhatsApp, e.g. "follow up with Asha on WhatsApp". Write it yourself from what the user asked and the records you looked up: friendly, short, to the customer, from Demo Motors. No internal notes, and no price, discount or promise the records or the user did not give. WhatsApp only allows it within 24 hours of the customer\'s last message: if refused, offer to schedule a call instead.',
+        fields: {
+          who: { description: 'LEAD-… or CUS-… ID, or the lead\'s or customer\'s name', required: true },
+          message: { description: 'The message, ready to send. *bold* with single asterisks only', required: true, maxLength: 1000 },
+        },
+        prepare: (input) => this.prepareWhatsApp(input),
+        apply: async (request, user) => {
+          const { leadId, customerId, text } = request as AiWhatsAppRequest;
+          const person = leadId ? await this.leads.get(leadId) : await this.customers.findOne(customerId!);
+          return this.messenger.send(person.phone ?? fail('who', `${person.fullName} has no mobile number`), text, user);
         },
       },
       create_booking: {
@@ -158,27 +180,7 @@ export class DealActions {
     const today = todayInIndia();
     const dueOn = draft.dueOn ?? addDays(today, 1);
     if (dueOn < today) fail('dueOn', 'A follow-up cannot be due in the past');
-    const wanted = draft.who.trim().toLowerCase();
-    let leadId: string | undefined;
-    let customerId: string | undefined;
-    let name = '';
-    if (/^lead-\d+$/.test(wanted)) {
-      const lead = await this.leads.get(wanted.toUpperCase());
-      if (!ACTIVE_LEAD_STATUSES.includes(lead.status)) fail('who', `${lead.id} is ${lead.status}; plan the follow-up on the customer instead`);
-      [leadId, name] = [lead.id, lead.fullName];
-    } else if (/^cus-\d+$/.test(wanted)) {
-      const customer = await this.customers.findOne(wanted.toUpperCase());
-      [customerId, name] = [customer.id, customer.fullName];
-    } else {
-      const leads = (await this.leads.list()).filter((l) => ACTIVE_LEAD_STATUSES.includes(l.status) && l.fullName.toLowerCase().includes(wanted));
-      const customers = leads.length ? [] : (await this.customers.search()).filter((c) => c.fullName.toLowerCase().includes(wanted));
-      const found = [...leads.map((l) => ({ id: l.id, name: l.fullName, lead: true })), ...customers.map((c) => ({ id: c.id, name: c.fullName, lead: false }))];
-      if (found.length !== 1) {
-        fail('who', found.length ? `Several match "${draft.who}": ${found.map((f) => `${f.name} (${f.id})`).join('; ')}. Ask which one.` : `No open lead or customer is called "${draft.who}". Ask for the full name or ID.`);
-      }
-      const [one] = found;
-      [leadId, customerId, name] = one.lead ? [one.id, undefined, one.name] : [undefined, one.id, one.name];
-    }
+    const { leadId, customerId, name } = await this.findPerson(draft.who);
     const request: CreateFollowUpRequest = validate(createFollowUpSchema, strip({ kind: 'follow_up', leadId, customerId, dueOn, channel: draft.channel ?? 'call', purpose: draft.purpose }), 'create');
     return {
       action: 'schedule_follow_up',
@@ -189,6 +191,48 @@ export class DealActions {
         ['Due', day(dueOn)],
         ['How', CHANNEL_LABEL[request.channel]],
         ['For', request.purpose],
+      ]),
+      warnings: [],
+    };
+  }
+
+  /** The open lead or customer meant: by ID, else by name, open leads first. */
+  private async findPerson(who: string): Promise<{ leadId?: string; customerId?: string; name: string; phone?: string }> {
+    const wanted = who.trim().toLowerCase();
+    if (/^lead-\d+$/.test(wanted)) {
+      const lead = await this.leads.get(wanted.toUpperCase());
+      if (!ACTIVE_LEAD_STATUSES.includes(lead.status)) fail('who', `${lead.id} is ${lead.status}; use the customer instead`);
+      return { leadId: lead.id, name: lead.fullName, phone: lead.phone };
+    }
+    if (/^cus-\d+$/.test(wanted)) {
+      const customer = await this.customers.findOne(wanted.toUpperCase());
+      return { customerId: customer.id, name: customer.fullName, phone: customer.phone };
+    }
+    const leads = (await this.leads.list()).filter((l) => ACTIVE_LEAD_STATUSES.includes(l.status) && l.fullName.toLowerCase().includes(wanted));
+    const customers = leads.length ? [] : (await this.customers.search()).filter((c) => c.fullName.toLowerCase().includes(wanted));
+    const found = [
+      ...leads.map((l) => ({ leadId: l.id, customerId: undefined, name: l.fullName, phone: l.phone })),
+      ...customers.map((c) => ({ leadId: undefined, customerId: c.id, name: c.fullName, phone: c.phone })),
+    ];
+    if (found.length !== 1) {
+      fail('who', found.length ? `Several match "${who}": ${found.map((f) => `${f.name} (${f.leadId ?? f.customerId})`).join('; ')}. Ask which one.` : `No open lead or customer is called "${who}". Ask for the full name or ID.`);
+    }
+    return found[0];
+  }
+
+  private async prepareWhatsApp(input: unknown): Promise<PreparedAction> {
+    const draft = validate(schemaOf<WhatsAppDraft>(this.actions().send_whatsapp.fields), input, 'create');
+    const { leadId, customerId, name, phone } = await this.findPerson(draft.who);
+    if (!phone) return fail('who', `${name} has no mobile number`);
+    await this.messenger.check(phone);
+    const request = strip({ leadId, customerId, text: draft.message.trim() }) as AiWhatsAppRequest;
+    return {
+      action: 'send_whatsapp',
+      title: 'Send on WhatsApp',
+      request,
+      fields: lines([
+        ['To', `${name} · ${phone}`],
+        ['Message', request.text],
       ]),
       warnings: [],
     };

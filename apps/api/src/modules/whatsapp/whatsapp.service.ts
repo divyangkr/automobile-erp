@@ -47,6 +47,11 @@ export const WHATSAPP_RETRY_DELAY_MS = Symbol('WHATSAPP_RETRY_DELAY_MS');
 const CHANNEL = 'whatsapp';
 const CONTENT_SID = /^HX[0-9a-fA-F]{32}$/;
 const RETRY_DELAY_MS = 1000;
+/** An automatic follow-up waits until the customer has been quiet this long. */
+const QUIET_MS = 3 * 60 * 60_000;
+
+/** sent: the message went. staff: a person must do it. waiting: not now (window closed, staff have taken over, too soon). */
+export type FollowUpResult = { status: 'sent'; text: string } | { status: 'staff' | 'waiting' };
 
 /**
  * WhatsApp through Twilio. Owns the transport only: webhook checks, duplicates, sending, delivery status, the 24-hour
@@ -70,7 +75,7 @@ export class WhatsAppService implements OnApplicationShutdown {
     private readonly conversations: ConversationService,
     @Optional() @Inject(WHATSAPP_CLOCK) clock?: () => Date,
     @Optional() @Inject(WHATSAPP_RETRY_DELAY_MS) private readonly retryDelayMs = RETRY_DELAY_MS,
-    /** Adds unknown numbers as leads; left out in some tests. */
+    /** Adds unknown numbers as leads and notes follow-ups; left out in some tests. */
     @Optional() private readonly enquiries?: WhatsAppEnquiries,
   ) {
     this.now = clock ?? (() => new Date());
@@ -184,9 +189,21 @@ export class WhatsAppService implements OnApplicationShutdown {
         const { message } = await this.conversations.addReply(conversationId, CHANNEL, notice, 'system');
         await this.deliver(inbound.contact, { body: notice }, 'notice', conversationId, message.id);
       }
+      await this.noteFollowUp(inbound.contact, conversationId);
     } catch (error) {
       await this.setInbound(logId, { status: 'failed', errorMessage: error instanceof Error ? error.message : String(error) });
       throw error;
+    }
+  }
+
+  /** After the customer has their answer, also when staff have taken over. A failure only means no follow-up is noted. */
+  private async noteFollowUp(contact: string, conversationId: string): Promise<void> {
+    if (!this.enquiries) return;
+    try {
+      const { messages } = await this.conversations.getForChannel(conversationId, CHANNEL);
+      await this.enquiries.noteFollowUp(contact, messages);
+    } catch (error) {
+      this.logger.warn(`No follow-up noted for ${maskNumber(contact)}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -260,6 +277,57 @@ export class WhatsAppService implements OnApplicationShutdown {
     const sent = await this.deliver(conversation.contact!, { body: message.text }, 'text', id, message.id);
     if (!sent) throw new BadGatewayException('The reply is saved but Twilio could not send it. See the delivery log.');
     return this.get(id);
+  }
+
+  /** MessengerPort: the conversation a message to this mobile number would join. 409 when WhatsApp does not allow one now. */
+  async check(mobile: string): Promise<string> {
+    this.assertConfigured();
+    const conversation = await this.openConversation(mobile);
+    if (!conversation) {
+      throw new ConflictException('This person has not written on WhatsApp in the last 24 hours, so WhatsApp does not allow a message. Call them instead, or wait until they write');
+    }
+    return conversation.id;
+  }
+
+  /** MessengerPort: a message a staff member had the assistant write and confirmed. The agent keeps answering afterwards. */
+  async send(mobile: string, text: string, user: AuthUser): Promise<string> {
+    const id = await this.check(mobile);
+    const { conversation, message } = await this.conversations.addReply(id, CHANNEL, text, 'agent', user);
+    const sent = await this.deliver(conversation.contact!, { body: message.text }, 'text', id, message.id);
+    if (!sent) throw new BadGatewayException('Twilio could not send the message. See the delivery log.');
+    return id;
+  }
+
+  /** Writes and sends a due follow-up, in turn with the customer's own messages. `stillDue` is checked just before sending. */
+  async followUp(mobile: string, purpose: string, stillDue: () => Promise<boolean>): Promise<FollowUpResult> {
+    let result: FollowUpResult = { status: 'waiting' };
+    if (!this.configured) return result;
+    const contact = `+91${mobile}`;
+    this.background(contact, async () => {
+      const conversation = await this.openConversation(mobile);
+      if (!conversation || conversation.handover) return;
+      const { messages } = await this.conversations.getForChannel(conversation.id, CHANNEL);
+      const last = messages.at(-1);
+      if (!last || this.now().getTime() - Date.parse(last.at) < QUIET_MS || !(await stillDue())) return;
+      const text = await this.conversations.composeFollowUp(conversation.id, CHANNEL, purpose);
+      if (!text) {
+        result = { status: 'staff' };
+        return;
+      }
+      const { message } = await this.conversations.addReply(conversation.id, CHANNEL, text, 'agent');
+      if (await this.deliver(contact, { body: message.text }, 'text', conversation.id, message.id)) result = { status: 'sent', text: message.text };
+      // Already in the conversation: not tried again by itself.
+      else result = { status: 'staff' };
+    });
+    await this.queues.get(contact);
+    return result;
+  }
+
+  /** The number's active conversation while free text is allowed. */
+  private async openConversation(mobile: string): Promise<ConversationSummary | undefined> {
+    const contact = `+91${mobile}`;
+    const conversation = (await this.conversations.listForChannel(CHANNEL)).find((c) => c.contact === contact && c.status === 'active');
+    return conversation && (await this.window(conversation)).windowOpen ? conversation : undefined;
   }
 
   /** An approved template, allowed at any time (the way to reach a customer after the window). */

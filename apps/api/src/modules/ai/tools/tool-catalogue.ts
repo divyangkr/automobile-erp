@@ -21,6 +21,7 @@ export const TOOL_CATALOGUE: readonly AgentTool[] = [
   { name: 'add_lead', description: 'Add a new lead', module: 'crm', permission: 'leads:write', access: 'write' },
   { name: 'list_follow_ups', description: 'List follow-ups due or overdue', module: 'crm', permission: 'leads:read', access: 'read' },
   { name: 'schedule_follow_up', description: 'Schedule a follow-up for a lead', module: 'crm', permission: 'leads:write', access: 'write' },
+  { name: 'send_whatsapp', description: 'Send a WhatsApp message to a lead or customer', module: 'crm', permission: 'customers:write', access: 'write' },
   { name: 'draft_customer_message', description: 'Draft a message to a customer (not sent)', module: 'crm', permission: 'customers:read', access: 'read' },
   // Sales
   { name: 'find_booking', description: 'Look up a booking, its balance and delivery', module: 'sales', permission: 'bookings:read', access: 'read' },

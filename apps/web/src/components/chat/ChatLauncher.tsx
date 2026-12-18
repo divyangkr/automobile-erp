@@ -7,7 +7,7 @@ import { endConversation, getConversation, listConversations, sendMessage, start
 import { ApiError, errorMessage } from '@/lib/api/client';
 import { useAuth } from '@/lib/auth/AuthProvider';
 import { ProposalCard } from './ProposalCard';
-import { TodayTasks } from './TodayTasks';
+import { tabHasTasks, TasksView, TodayTasks } from './TodayTasks';
 import { FormattedText } from './FormattedText';
 import styles from './ChatLauncher.module.css';
 
@@ -86,6 +86,7 @@ const TOOL_STATUS: Record<string, string> = {
   find_booking: 'Checking bookings…',
   draft_quotation: 'Preparing the quotation…',
   schedule_follow_up: 'Preparing the follow-up…',
+  send_whatsapp: 'Writing the message…',
   create_booking: 'Preparing the booking…',
   allocate_vehicle: 'Finding a car…',
   mark_delivered: 'Preparing the handover…',
@@ -145,6 +146,8 @@ function Chat({ inBar }: { inBar: boolean }) {
   const [active, setActive] = useState<UseCaseKey | undefined>(available[0]?.key);
   const [threads, setThreads] = useState<Partial<Record<UseCaseKey, Thread>>>({});
   const [draft, setDraft] = useState('');
+  /** The tasks are shown instead of the messages. */
+  const [tasksOpen, setTasksOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   /** Keeps the newest text in view, unless the user scrolled up to read. */
@@ -182,10 +185,12 @@ function Chat({ inBar }: { inBar: boolean }) {
   }, [open, useCase?.key]);
 
   useEffect(() => {
-    if (follow.current) list.current?.scrollTo({ top: list.current.scrollHeight });
-  }, [messages.length, question, error, live, open, useCase?.key]);
+    if (follow.current && !tasksOpen) list.current?.scrollTo({ top: list.current.scrollHeight });
+  }, [messages.length, question, error, live, open, tasksOpen, useCase?.key]);
 
   if (!useCase) return null;
+  const hasTasks = tabHasTasks(useCase.key);
+  const showTasks = tasksOpen && hasTasks;
 
   const close = () => {
     setOpen(false);
@@ -201,6 +206,7 @@ function Chat({ inBar }: { inBar: boolean }) {
       question !== undefined && !retry ? [...messages, { id: `failed-${messages.length}`, role: 'user', text: question, failed: true }] : messages;
     setThreads((previous) => ({ ...previous, [key]: { conversationId, messages: shown, question: asked } }));
     setDraft('');
+    setTasksOpen(false);
     follow.current = true;
     const onProgress = (p: AnswerProgress) => setThreads((previous) => ({ ...previous, [key]: withProgress(previous[key] ?? EMPTY, p) }));
     try {
@@ -262,7 +268,12 @@ function Chat({ inBar }: { inBar: boolean }) {
               <p className={styles.status}>AI can be wrong. Check first.</p>
             </div>
             <div className={styles.headerActions}>
-              {messages.length > 0 && (
+              {hasTasks && (
+                <button type="button" className={styles.newChat} onClick={() => setTasksOpen(!showTasks)}>
+                  {showTasks ? 'Back to chat' : 'Tasks'}
+                </button>
+              )}
+              {messages.length > 0 && !showTasks && (
                 <button type="button" className={styles.newChat} onClick={startAfresh} disabled={waiting}>
                   New chat
                 </button>
@@ -301,7 +312,9 @@ function Chat({ inBar }: { inBar: boolean }) {
               follow.current = e.scrollHeight - e.scrollTop - e.clientHeight < 40;
             }}
           >
-            {!loaded ? (
+            {showTasks ? (
+              <TasksView key={useCase.key} tab={useCase.key} disabled={busy} onAsk={(prompt) => void send(prompt)} />
+            ) : !loaded ? (
               <p className={styles.emptyText}>Loading…</p>
             ) : messages.length === 0 && question === undefined ? (
               <div className={styles.empty}>

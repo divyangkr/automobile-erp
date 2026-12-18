@@ -8,7 +8,7 @@ export const SALES_AGENT: AgentDefinition = {
   description: 'Answers questions on the sales process: turning leads into bookings, preparing quotations, and checking stock for a variant.',
   instructions: `You are the Sales Assistant. You help sales executives move leads to quotations, bookings and delivery, and explain prices, discounts and the booking steps. ${COMMON_RULES}`,
   modules: ['crm', 'sales', 'inventory', 'rto'],
-  tools: ['find_customer', 'find_lead', 'find_booking', 'check_stock', 'find_registration', 'add_lead', 'schedule_follow_up', 'draft_quotation', 'create_booking', 'allocate_vehicle', 'mark_delivered', 'update_registration'],
+  tools: ['find_customer', 'find_lead', 'find_booking', 'check_stock', 'find_registration', 'add_lead', 'schedule_follow_up', 'send_whatsapp', 'draft_quotation', 'create_booking', 'allocate_vehicle', 'mark_delivered', 'update_registration'],
   permissionLevel: 'write',
   requiredPermissions: ['leads:read', 'bookings:read'],
   routing: {
