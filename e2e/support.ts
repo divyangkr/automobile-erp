@@ -47,6 +47,13 @@ export function dialog(page: Page, title: string | RegExp): Locator {
 export async function chooseFilter(scope: Page | Locator, label: string, option: string): Promise<void> {
   const page = 'mainFrame' in scope ? scope : scope.page();
   const input = scope.getByRole('combobox', { name: label, exact: true });
+  if (/^All /.test(option)) {
+    // The "everything" choice is the placeholder: clearing the text picks it.
+    await input.fill('');
+    await input.press('Enter');
+    await expect(input).toHaveValue('');
+    return;
+  }
   await input.fill(option);
   await page.getByRole('listbox', { name: label, exact: true }).getByRole('option', { name: option, exact: true }).click();
   await expect(input).toHaveValue(option);

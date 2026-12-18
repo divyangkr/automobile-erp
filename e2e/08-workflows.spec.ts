@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { card, metric, settled, sharedPage, signInAs, USERS } from './support';
+import { card, settled, sharedPage, signInAs, USERS } from './support';
 
 /**
  * Phase 5 workflows in the browser: one booking seen from Sales, Finance, Inventory and CRM shows the same facts, and
@@ -49,11 +49,11 @@ test('CRM: the customer profile lists the booking and its enquiry history', asyn
   await expect(card(page, 'Activity').getByRole('list', { name: 'History' })).toContainText('Booked');
 });
 
-test('Dashboard: active leads show the follow-ups still to do', async () => {
+test('Dashboard: pending tasks show the overdue follow-ups', async () => {
   const page = app();
   await page.goto('/dashboard');
   await settled(page);
-  await expect(metric(page, 'Active leads')).toContainText(/\d+ overdue/);
+  await expect(card(page, 'Pending tasks')).toContainText(/\d+ overdue/);
 });
 
 test('roles: Accounts opens the invoice but not the Inventory vehicle page', async () => {

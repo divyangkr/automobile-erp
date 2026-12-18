@@ -29,10 +29,10 @@ test('overview: receivables and expenses, then invoiced, payables and GST; actio
   const page = app();
   await signInAs(page, USERS.accounts, '/finance');
   for (const text of ['0–15 days', '15–30 days', '30+ days']) await expect(card(page, 'Accounts receivable')).toContainText(text);
-  for (const text of ['Invoiced', 'Collected']) await expect(card(page, 'Invoiced')).toContainText(text);
+  for (const text of ['Invoiced', 'Collections', 'collected', 'outstanding']) await expect(card(page, 'Invoiced')).toContainText(text);
   await expect(card(page, 'Expenses')).toContainText('Rent');
-  await expect(card(page, 'Accounts payable')).toContainText('2 unpaid bills');
-  await expect(card(page, 'Output GST')).toContainText('cess');
+  await expect(page.locator('main')).toContainText(/Accounts payable.*2 unpaid bills/);
+  await expect(page.locator('main')).toContainText(/Output GST.*cess/);
   for (const text of ['Total revenue', 'Sales', 'Service', 'Financing', '% reached']) await expect(card(page, 'Revenue vs target')).toContainText(text);
   await expect(page.locator('main')).not.toContainText('Tax on invoices');
   const bar = page.getByRole('group', { name: 'Finance actions' });
@@ -55,13 +55,13 @@ test('to do: an unpaid bill is marked as paid from the list', async () => {
   await action(dialog(page, 'Mark as paid'), 'Mark paid').click();
   await expect(page.locator('main')).toContainText('₹18,500 bill marked as paid');
   await expect(list).not.toContainText('Shree Air Tools');
-  await expect(card(page, 'Accounts payable')).toContainText('1 unpaid bill');
+  await expect(page.locator('main')).toContainText(/Accounts payable.*1 unpaid bill/);
 });
 
 test('forecast: working capital, expected expenditure with funding status, and cash flow', async () => {
   const page = app();
   await page.goto('/finance/forecast');
-  await expect(card(page, 'Working capital position')).toContainText('Funding gap: ₹44.09 L');
+  await expect(card(page, 'Working capital position')).toContainText(/The reserve funds \d+% of the projected requirement\. Funding gap: ₹[\d.]+ L\./); // moves with the real date
   const expenditure = card(page, 'Projected expenditure');
   await expenditure.getByText('Line items').click();
   await expect(expenditure).toContainText('Unfunded');
@@ -276,6 +276,7 @@ test('error and empty states', async () => {
   await settled(page);
   await field(page, 'From').fill('2020-01-01');
   await field(page, 'To').fill('2020-01-31');
+  await field(page, 'Search').fill('nothing-like-this'); // unpaid bills have no date, so they show under any dates
   await expect(page.locator('main')).toContainText('No expenses match these filters');
 });
 

@@ -30,7 +30,7 @@ test('overview: stock figures, receiving queue and low stock', async () => {
   for (const text of ['Available', 'Reserved', 'Incoming', 'Total stock', 'Stock ageing', 'Low stock']) {
     await expect(page.locator('main')).toContainText(text);
   }
-  await expect(card(page, 'Showroom floor')).toContainText('61 vehicles'); // every vehicle record; the floor draws a sample
+  await expect(card(page, 'Showroom floor')).toContainText(/(49|50) vehicles/); // stock on hand: 50 in the seed, 49 after 04-sales delivers one; the floor draws a sample
   await expect(card(page, 'Showroom floor').locator('li').first()).toBeVisible();
   const receiving = card(page, 'Receiving');
   await expect(receiving.locator('li', { hasText: 'In transit' })).toContainText('4');

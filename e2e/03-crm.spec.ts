@@ -29,19 +29,18 @@ const history = (page: Page) => card(page, 'Activity').getByRole('list', { name:
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-test('overview: counts, pipeline, due follow-ups, upcoming test drives', async () => {
+test('overview: pipeline, due follow-ups, upcoming test drives', async () => {
   const page = app();
   await signInAs(page, USERS.admin, '/crm');
-  for (const text of ['Active leads', '7 new enquiries this month', '2 overdue', '2 today', '5 later', 'Lead pipeline', 'Test drives']) {
-    await expect(page.locator('main')).toContainText(text);
-  }
-  const stages = await page
-    .locator('a[href^="/crm/leads?status="]:not([href$="=active"])')
+  const pipeline = card(page, 'Lead pipeline');
+  await expect(pipeline).toContainText('17 enquiries');
+  const stages = await pipeline
+    .locator('a')
     .evaluateAll((links) => links.map((a) => (a as HTMLElement).innerText.replace(/\s+/g, ' ').trim()));
-  expect(stages).toEqual(['New 3', 'Contacted 3', 'Interested 3', 'Converted 6', 'Lost 2']);
-  await expect(card(page, 'Lead pipeline').locator('ol > li')).toHaveCount(4); // enquiries, contacted, interested, converted
-  await expect(card(page, 'Follow-ups due').locator('li')).toHaveCount(4);
-  await expect(card(page, 'Test drives to do')).toContainText('Harish Menon');
+  expect(stages).toEqual(['Enquiries 3 new 17', 'Contacted 0 here now 12', 'Interested 6 here now 12', 'Confirmed 35% of enquiries 6', '2 leads lost along the way']);
+  await expect(card(page, 'Follow-ups due')).toContainText('9 overdue');
+  await expect(card(page, 'Follow-ups due').getByRole('link', { name: 'See all 9 →' })).toHaveAttribute('href', '/crm/follow-ups');
+  await expect(card(page, 'Upcoming test drives')).toContainText('Harish Menon');
 });
 
 test('pipeline stage opens the filtered leads list', async () => {
@@ -49,7 +48,7 @@ test('pipeline stage opens the filtered leads list', async () => {
   await page.locator('a[href="/crm/leads?status=interested"]').click();
   await expect(page).toHaveURL(/\/crm\/leads\?status=interested/);
   await settled(page);
-  await expect(rows(page, 'Leads')).toHaveCount(3);
+  await expect(rows(page, 'Leads')).toHaveCount(6);
   for (const row of await rows(page, 'Leads').all()) await expect(row).toContainText('Interested');
 });
 
@@ -57,7 +56,7 @@ test('leads search and filters (name, phone digits, unassigned, source)', async 
   const page = app();
   const leads = rows(page, 'Leads');
   await action(page, 'Clear filters').click();
-  await expect(leads).toHaveCount(17);
+  await expect(leads).toHaveCount(11); // converted leads are hidden unless asked for
   await field(page, 'Search').fill('rahul');
   await expect(leads).toHaveCount(1);
   await expect(leads.first()).toContainText('Rahul Kadam');
@@ -70,11 +69,11 @@ test('leads search and filters (name, phone digits, unassigned, source)', async 
   await expect(leads.first()).toContainText('Unassigned');
   await chooseFilter(page, 'Assigned to', 'All executives');
   await chooseFilter(page, 'Source', 'Website');
-  await expect(leads).toHaveCount(4);
+  await expect(leads).toHaveCount(3);
   await field(page, 'Search').fill('nobody-like-this');
   await expect(page.locator('main')).toContainText('No leads match these filters');
   await action(page, 'Clear filters').click();
-  await expect(leads).toHaveCount(17);
+  await expect(leads).toHaveCount(11);
 });
 
 test('new lead: opens in a box over the list; client and API validation shown on fields', async () => {
@@ -82,7 +81,7 @@ test('new lead: opens in a box over the list; client and API validation shown on
   await action(page, 'New lead').click();
   const form = dialog(page, 'New lead');
   await expect(form).toBeVisible();
-  await expect(page).toHaveURL(/\/crm\/leads$/);
+  await expect(page).toHaveURL(/\/crm\/leads(\?|$)/);
   await action(form, 'Create lead').click();
   await expectFieldError(form, 'Full name', 'Full name is required');
   await field(form, 'Full name').fill('Test Buyer');
@@ -99,6 +98,7 @@ test('new lead: create with first follow-up, opens lead page', async () => {
   await field(form, 'Phone').fill('9123456780');
   await field(form, 'Vehicle of interest').fill('Compact SUV ZX AT');
   await field(form, 'Source').selectOption('referral');
+  await action(form, 'More details').click();
   await field(form, 'Assigned to').selectOption('EMP-0002');
   await field(form, 'Next follow-up').fill(isoPlus(2));
   await action(form, 'Create lead').click();
@@ -147,7 +147,7 @@ test('lead: schedule a test drive; slot clash shown on the time field', async ()
   await expect(form).toHaveCount(0);
 });
 
-test('lead: completing a follow-up records the outcome and moves New → Contacted', async () => {
+test('lead: completing a follow-up records the outcome; the test drive already made it Interested', async () => {
   const page = app();
   await action(card(page, 'Activity'), 'Complete').click();
   const form = dialog(page, /^Complete follow-up with/);
@@ -156,22 +156,23 @@ test('lead: completing a follow-up records the outcome and moves New → Contact
   await field(form, 'Outcome').fill('Shared on-road price; wants weekend test drive');
   await field(form, 'Next follow-up (optional)').fill(isoPlus(5));
   await action(form, 'Mark completed').click();
-  await expect(page.locator('main')).toContainText('completed and the next one scheduled');
+  await expect(page.locator('main')).toContainText('completed and a follow-up scheduled');
   await expect(planned(page)).toHaveCount(2);
   await expect(history(page).first()).toContainText('Shared on-road price');
-  await expect(page.locator('h1 + span')).toHaveText('Contacted');
+  await expect(page.locator('main')).toContainText(/LEAD-\d+ · Interested/);
 });
 
 test('convert: creates a customer, keeps history, no duplicate on retry', async () => {
   const page = app();
-  await action(page, 'Convert to customer').click();
+  await fromMenu(page, 'Convert to customer', 'Actions');
   await expect(page.locator('main')).toContainText('New customer Test Buyer');
-  await expect(page.locator('h1 + span')).toHaveText('Converted');
-  for (const name of ['Convert to customer', 'Mark lost', 'Schedule follow-up', 'Schedule test drive']) {
-    await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
+  await expect(page.locator('main')).toContainText(/LEAD-\d+ · Confirmed/);
+  await openMenu(page, 'Actions');
+  for (const name of ['Convert to customer', 'Add a task', 'Schedule test drive']) {
+    await expect(page.getByRole('menuitem', { name, exact: true })).toHaveCount(0);
   }
+  await page.keyboard.press('Escape');
   await expect(history(page).first()).toContainText('Became a customer');
-  await expect(page.locator('main')).toContainText('New follow-ups and test drives are planned there');
 
   await action(page, 'Open customer profile →').click();
   await expect(page).toHaveURL(/\/crm\/customers\/CUS-/);
@@ -207,7 +208,7 @@ test('customer: edit profile; delete blocked while enquiries exist', async () =>
   const page = app();
   await page.goto('/crm/customers/CUS-0005');
   await settled(page);
-  await action(page, 'Edit').click();
+  await action(page, 'Edit profile').click();
   await field(dialog(page, 'Edit profile'), 'City').fill('Pune');
   await action(dialog(page, 'Edit profile'), 'Save changes').click();
   await expect(page.locator('main')).toContainText('Profile saved.');
@@ -221,23 +222,23 @@ test('follow-ups page: tabs, schedule with lead/customer picker, cancel', async 
   await page.goto('/crm/follow-ups');
   await settled(page);
   const tab = (name: string) => page.locator('button[aria-pressed]', { hasText: new RegExp(`^${name} `) });
-  await expect(rows(page, 'Follow-ups')).toHaveCount(2);
+  await expect(rows(page, 'Follow-ups')).toHaveCount(9); // overdue, as of the real today
   await tab('Due today').click();
-  await expect(rows(page, 'Follow-ups')).toHaveCount(2);
+  await expect(rows(page, 'Follow-ups')).toHaveCount(0);
   await tab('Upcoming').click();
   await settled(page);
   const before = await rows(page, 'Follow-ups').count();
-  await action(page, 'Schedule follow-up').click();
-  const form = dialog(page, 'Schedule a follow-up');
+  await action(page, 'Add a task').click();
+  const form = dialog(page, 'Add a task');
   await expect.poll(() => field(form, 'Lead or customer').locator('option').count()).toBeGreaterThan(2);
-  await action(form, 'Schedule').click();
+  await action(form, 'Schedule follow-up').click();
   await expectFieldError(form, 'Lead or customer', 'Lead or customer is required');
   await field(form, 'Lead or customer').selectOption('lead:LEAD-0017');
   await field(form, 'Due on').fill(isoPlus(4));
   await field(form, 'Purpose').fill('Introduce finance options');
-  await action(form, 'Schedule').click();
+  await action(form, 'Schedule follow-up').click();
   await expect(rows(page, 'Follow-ups')).toHaveCount(before + 1);
-  await rows(page, 'Follow-ups').filter({ hasText: 'Introduce finance options' }).getByRole('button', { name: /^More for / }).click();
+  await rows(page, 'Follow-ups').filter({ hasText: 'Introduce finance options' }).getByRole('button', { name: /^Actions for / }).click();
   await page.getByRole('menuitem', { name: 'Cancel follow-up' }).click();
   await expect(page.locator('main')).toContainText('Follow-up with Swati Gokhale cancelled.');
 });
@@ -247,7 +248,7 @@ test('test drives page: a future drive cannot be completed; completed tab', asyn
   await page.goto('/crm/test-drives');
   await settled(page);
   await expect(rows(page, 'Test drives')).toHaveCount(4);
-  await action(page, 'Complete').click();
+  await action(rows(page, 'Test drives').filter({ hasText: 'Test Buyer' }), 'Complete').click(); // scheduled 3 days ahead
   const form = dialog(page, /test drive$/);
   await field(form, 'Customer feedback').fill('Liked the ride quality');
   await field(form, 'Rating').selectOption('4');
@@ -265,28 +266,26 @@ test('WhatsApp: the chats tab shows its empty state when nobody has written', as
   await page.goto('/crm/whatsapp');
   await settled(page);
   await expect(page.getByRole('heading', { name: 'WhatsApp' })).toBeVisible();
-  await expect(page.locator('main')).toContainText('No open chats');
+  await expect(page.locator('main')).toContainText('No chats waiting for a reply');
 });
 
 test('mark lost cancels open activity and blocks scheduling', async () => {
   const page = app();
   await page.goto('/crm/leads/LEAD-0016');
   await settled(page);
-  await fromMenu(page, 'Mark lost');
+  await fromMenu(page, 'Mark lost', 'Actions');
   await expect(page.locator('main')).toContainText('marked as lost');
-  await expect(page.getByRole('button', { name: 'Schedule follow-up', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Schedule test drive', exact: true })).toHaveCount(0);
+  await openMenu(page, 'Actions');
+  for (const name of ['Add a task', 'Schedule test drive']) await expect(page.getByRole('menuitem', { name, exact: true })).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await expect(card(page, 'Activity')).toContainText('Nothing planned');
   await expect(history(page).filter({ hasText: 'cancelled' }).first()).toBeVisible();
 });
 
-test('dashboard reflects CRM: active leads and task links', async () => {
+test('dashboard reflects CRM: pending tasks link to CRM records', async () => {
   const page = app();
   await page.goto('/dashboard');
   await settled(page);
-  // 9 seed active leads − LEAD-0016 (lost) = 8; Test Buyer was created and converted.
-  const activeLeads = page.locator('section[aria-label="Key metrics"] > *').filter({ hasText: /^Active leads/ });
-  expect((await activeLeads.innerText()).split(/\n+/)).toContain('8');
   const showAll = card(page, 'Pending tasks').getByRole('button', { name: /See all/ });
   if (await showAll.count()) await showAll.click();
   const links = await card(page, 'Pending tasks').locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
@@ -298,9 +297,9 @@ test('dashboard reflects CRM: active leads and task links', async () => {
 test('Sales Executive: can create and edit, no delete', async () => {
   const page = app();
   await signInAs(page, USERS.sales, '/crm/leads/LEAD-0012');
-  for (const name of ['Edit', 'Convert to customer', 'Schedule follow-up']) await expect(action(page, name)).toBeVisible();
-  await openMenu(page);
-  await expect(page.getByRole('menuitem', { name: 'Mark lost' })).toBeVisible();
+  await expect(action(page, 'Edit')).toBeVisible();
+  await openMenu(page, 'Actions');
+  for (const name of ['Convert to customer', 'Add a task', 'Mark lost']) await expect(page.getByRole('menuitem', { name, exact: true })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'Delete' })).toHaveCount(0);
   await page.goto('/crm/leads');
   await settled(page);
@@ -310,9 +309,9 @@ test('Sales Executive: can create and edit, no delete', async () => {
 test('admin delete removes a lead', async () => {
   const page = app();
   await signInAs(page, USERS.admin, '/crm/leads/LEAD-0002');
-  await fromMenu(page, 'Delete');
+  await fromMenu(page, 'Delete', 'Actions');
   await expect(page).toHaveURL(/\/crm\/leads$/);
-  await expect(rows(page, 'Leads')).toHaveCount(17); // 17 seed + Test Buyer − LEAD-0002
+  await expect(rows(page, 'Leads')).toHaveCount(10); // 11 not converted − LEAD-0002; Test Buyer is converted
 });
 
 test('Inventory and Accounts roles cannot open CRM', async () => {

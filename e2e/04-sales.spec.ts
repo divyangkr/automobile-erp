@@ -35,7 +35,7 @@ test('overview: metrics, waiting bookings, availability by variant', async () =>
   }
   await expect(card(page, 'Bookings to act on').locator('li')).toHaveCount(4); // Waiting for a vehicle tab
   const zx = rowStartingWith(page, 'Availability by variant', 'Hatchback ZX');
-  await expect(zx).toContainText('None');
+  await expect(zx.locator('td')).toHaveText([/^Hatchback ZX/, '₹7,90,000', '4', '1', '1', '4']); // in stock, incoming, waiting, can book
 });
 
 test('quotations list: filters, expired status, search', async () => {
@@ -61,7 +61,7 @@ test('new quotation: validation, price from inventory, live total, API errors on
   const form = dialog(page, 'New quotation');
   await expectOptionsLoaded(field(form, 'Customer'));
   await expectOptionsLoaded(field(form, 'Model and variant'));
-  await action(form, 'Create quotation').click();
+  await action(form, 'Save draft').click();
   await expectFieldError(form, 'Customer', 'Customer is required');
   await expectFieldError(form, 'Model and variant', 'Model and variant is required');
   await expectFieldError(form, 'Ex-showroom price', 'Ex-showroom price is required');
@@ -77,10 +77,10 @@ test('new quotation: validation, price from inventory, live total, API errors on
   await expect(form).toContainText('₹13,00,000');
 
   await field(form, 'Valid until').fill(isoPlus(120));
-  await action(form, 'Create quotation').click();
+  await action(form, 'Save draft').click();
   await expectFieldError(form, 'Valid until', /90 days/);
   await field(form, 'Valid until').fill(isoPlus(15));
-  await action(form, 'Create quotation').click();
+  await action(form, 'Save draft').click();
   await expect(page).toHaveURL(/\/sales\/quotations\/QTN-\d{4}\?created=1$/);
   quotationPath = new URL(page.url()).pathname;
   await expect(page.locator('main')).toContainText('Quotation created.');
@@ -112,7 +112,7 @@ test('booking: allocate a matching vehicle from stock', async () => {
   const vehicle = dialog(page, 'Allocate a vehicle');
   await expectOptionsLoaded(field(vehicle, 'Allocate vehicle'));
   const options = await field(vehicle, 'Allocate vehicle').locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value).filter(Boolean));
-  expect(options).toEqual(['VEH-0018']);
+  expect(options).toEqual(['VEH-0018', 'VEH-0057']); // in-stock Sedan VX, Pristine White
   await field(vehicle, 'Allocate vehicle').selectOption('VEH-0018');
   await action(vehicle, 'Allocate').click();
   await expect(page.locator('main')).toContainText('VEH-0018 allocated');
@@ -153,6 +153,7 @@ test('delivery: checklist, prepare, then mark delivered completes the sale', asy
   await expect(delivery.getByRole('button', { name: 'Hand over', exact: true })).toHaveCount(0);
   await action(delivery, 'Prepare handover').click();
   const prepare = dialog(page, 'Prepare the handover');
+  await expect(prepare.locator('input[type=checkbox]').first()).toBeVisible(); // all() does not wait
   for (const box of await prepare.locator('input[type=checkbox]').all()) await box.check();
   await field(prepare, 'Delivery date').fill(isoPlus(2));
   await action(prepare, 'Save preparation').click();
@@ -163,14 +164,14 @@ test('delivery: checklist, prepare, then mark delivered completes the sale', asy
   await expect(page.locator('main')).toContainText('Delivered');
   await expect(page.getByRole('button', { name: 'Record payment', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Cancel booking', exact: true })).toHaveCount(0);
-  await expect(card(page, 'Vehicle')).toContainText('Delivered');
+  await expect(card(page, 'Booking details').getByRole('link', { name: /^VEH-0018 allocated .* delivered$/ })).toBeVisible();
 });
 
 test('dashboard: completed sale appears; booking tasks link to bookings', async () => {
   const page = app();
   await page.goto('/dashboard');
   await settled(page);
-  await expect(rows(page, 'Recent activity').first()).toContainText('BK/26-27/0020');
+  await expect(rows(page, 'Recent sales').first()).toContainText('BK/26-27/0020');
   expect(await page.locator('a[href^="/sales/bookings/BKG-"]').count()).toBeGreaterThan(0);
 });
 
@@ -270,9 +271,11 @@ test('Inventory: a vehicle still in transit cannot be allocated', async () => {
   await signInAs(page, USERS.inventory, '/sales/bookings/BKG-0016');
   await action(page, 'Allocate vehicle').click();
   const vehicle = dialog(page, 'Allocate a vehicle');
-  // VEH-0026 (the only matching EV) is in transit; 05-inventory receives, inspects and then allocates it.
-  await expect(vehicle).toContainText('No matching vehicle free');
-  await expect(vehicle).toContainText('Inventory must receive and inspect a vehicle');
+  // VEH-0026 is in transit, so only VEH-0037 (in the yard) is offered; 05-inventory receives, inspects and then allocates VEH-0026.
+  await expectOptionsLoaded(field(vehicle, 'Allocate vehicle'));
+  const offered = await field(vehicle, 'Allocate vehicle').locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value).filter(Boolean));
+  expect(offered).toEqual(['VEH-0037']);
+  await action(vehicle, 'Cancel').click();
 });
 
 test('not-found booking and quotation show clear messages', async () => {

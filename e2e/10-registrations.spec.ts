@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import {
   action,
   card,
@@ -22,6 +22,9 @@ import {
  */
 
 const app = sharedPage();
+
+/** A folded card (FoldCard) by its title; its text can be read while closed. */
+const fold = (page: Page, title: string) => page.locator('section', { has: page.locator(`xpath=./details/summary/h2[normalize-space(.)="${title}"]`) });
 const DOCUMENTS = [/^Form 20 /, /^Form 21 /, /^Form 22 /, /^Vehicle invoice /, /^Insurance policy /, /^Identity proof /, /^Address proof /, /^PAN card or Form 60 /];
 
 test('list: seed registrations, status filter and search', async () => {
@@ -98,8 +101,8 @@ test('checklist and insurance, then the VAHAN application number (unique)', asyn
 
 test('approved and numbered on submission (VAHAN not connected); number corrections; then the RC', async () => {
   const page = app();
-  await expect(card(page, 'History')).toContainText('Approved automatically');
-  await expect(card(page, 'History')).toContainText('MH12AA0001, allotted automatically');
+  await expect(fold(page, 'History')).toContainText('Approved automatically');
+  await expect(fold(page, 'History')).toContainText('MH12AA0001, allotted automatically');
   await fromMenu(page, 'Change registration number');
   const number = dialog(page, 'Change registration number');
   await field(number, 'Registration number').fill('MH12AB12');
@@ -123,8 +126,8 @@ test('approved and numbered on submission (VAHAN not connected); number correcti
   await action(dialog(page, 'RC received'), 'Save').click();
   await expect(page.locator('main')).toContainText('RC received. Hand it to the customer.');
   await expect(page.getByRole('region', { name: 'Next step' })).toHaveCount(0);
-  await expect(card(page, 'History')).toContainText('Priya Sharma');
-  await expect(card(page, 'RTO application')).toContainText('Not connected to VAHAN');
+  await expect(fold(page, 'History')).toContainText('Priya Sharma');
+  await expect(fold(page, 'RTO application')).toContainText('Not connected to VAHAN');
 
   await page.goto('/sales/bookings/BKG-0014');
   await settled(page);

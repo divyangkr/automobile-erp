@@ -38,7 +38,7 @@ test('password sign-in as Sales Executive lands on /dashboard', async () => {
   await button(page, 'Sign in').click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.locator('body')).toContainText('Recent activity');
-  expect(await navItems(page)).toEqual(['Dashboard', 'CRM', 'Sales', 'Inventory']);
+  expect(await navItems(page)).toEqual(['Dashboard', 'CRM', 'Sales', 'RTO', 'Inventory']);
   await expect(page.locator('body')).toContainText('Sales Executive');
 });
 
@@ -59,13 +59,13 @@ test('session survives a reload', async () => {
 
 test('switch user from the header menu to the Administrator', async () => {
   const page = app();
-  await page.locator('[aria-controls="user-menu"]').click();
-  await expect(page.locator('#user-menu')).toContainText('Rajesh Kulkarni');
-  await page.locator('#user-menu button', { hasText: 'Rajesh Kulkarni' }).click();
+  await page.locator('[aria-controls^="user-menu"]:visible').click();
+  await expect(page.locator('[id^="user-menu"]:visible')).toContainText('Rajesh Kulkarni');
+  await page.locator('[id^="user-menu"]:visible button', { hasText: 'Rajesh Kulkarni' }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.locator('body')).toContainText('Administrator');
   const nav = await navItems(page);
-  expect(nav).toHaveLength(7);
+  expect(nav).toHaveLength(8); // with RTO
   expect(nav).toContain('Users & roles');
 });
 
@@ -108,8 +108,8 @@ test('deactivate, then delete the new user', async () => {
 
 test('sign out returns to /login and protects pages again', async () => {
   const page = app();
-  await page.locator('[aria-controls="user-menu"]').click();
-  await page.locator('#user-menu button', { hasText: 'Sign out' }).click();
+  await page.locator('[aria-controls^="user-menu"]:visible').click();
+  await page.locator('[id^="user-menu"]:visible button', { hasText: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/login/);
   expect(await page.evaluate(() => localStorage.getItem('erp.authToken'))).toBeNull();
   await page.goto('/inventory');
@@ -131,7 +131,7 @@ test('one-click demo sign-in as Accounts Executive returns to ?next=; mobile lay
   await expect(page).toHaveURL(/\/crm$/);
   await expect(page.locator('body')).toContainText('Accounts Executive');
   await expect(page.locator('body')).toContainText('Access restricted');
-  expect(await navItems(page)).toEqual(['Dashboard', 'Sales', 'Finance']);
+  expect(await navItems(page)).toEqual(['Dashboard', 'Sales', 'RTO', 'Finance']);
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/finance');
   await expect(page.locator('body')).toContainText('Accounts receivable');
