@@ -107,9 +107,10 @@ describe('AI-2 agent management', () => {
     it("never gives an agent more rights than the user: actions are filtered by the user's permissions", () => {
       const registry = new AgentRegistry(ERP_AGENTS);
       const names = (agentId: string, user: AuthUser) => permittedTools(registry.get(agentId)!, user).map((t) => t.name);
-      assert.deepEqual(names('sales', sales), ['find_customer', 'find_lead', 'find_booking', 'check_stock', 'find_registration', 'add_lead', 'draft_quotation']);
+      // Allocation needs vehicles:write, which Sales does not have.
+      assert.deepEqual(names('sales', sales), ['find_customer', 'find_lead', 'find_booking', 'check_stock', 'find_registration', 'add_lead', 'schedule_follow_up', 'draft_quotation', 'create_booking', 'mark_delivered', 'update_registration']);
       assert.deepEqual(names('customer-engagement', accounts), ['find_customer', 'draft_customer_message']);
-      assert.deepEqual(names('finance', accounts), ['find_invoice', 'outstanding_summary', 'finance_report', 'record_payment']);
+      assert.deepEqual(names('finance', accounts), ['find_invoice', 'outstanding_summary', 'finance_report', 'record_payment', 'issue_invoice']);
       assert.deepEqual(names('management', admin), [
         'find_booking',
         'check_stock',

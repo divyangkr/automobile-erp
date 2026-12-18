@@ -1041,12 +1041,29 @@ deliveries. Details in `docs/architecture.md`, "Employees".
 - **Data:** `registrations.json` (`REG`). Permissions reuse `bookings:*`.
 - **Tests:** `registrations.spec.ts`, API end-to-end, integrity checks, `e2e/10-registrations.spec.ts`, smoke pages.
 
+### AI runs a whole sale; chat opens with today's tasks (18 December 2026)
+
+- New assistant actions: schedule a follow-up, book an accepted quotation, allocate a car, issue the invoice, hand the car
+  over (`tools/deal-actions.ts`). With the lead, quotation, payment and registration actions, a sale can go from lead to RC
+  through the chat, each card confirmed by staff.
+- Several registration steps on one card, saved in order; after a failure, confirming again carries on.
+- An empty chat lists the tab's overdue and due-today tasks (`TodayTasks`); each asks the assistant to prepare it.
+- Typecheck passes. Tests added (`ai-actions.spec`: a whole mocked sale, multi-step and partial failure); not yet run.
+
+### AI takes registration steps; final test (18 December 2026)
+
+- The Sales Assistant can take a registration through every step (start, documents, insurance, fees, submit, RTO
+  response, number, RC generated and received, customer told), one card at a time; nothing is saved until the user
+  confirms, and each step is recorded under their name. `tools/registration-steps.ts`; tests in `ai-actions.spec`.
+- Final test: typecheck and build pass; API 369 of 369; browser 129 of 129. The browser tests were brought up to date
+  with the current screens and seed data and now follow the real date.
+
 ### WhatsApp answers from the catalogue and the customer's own records (18 December 2026)
 
 - Customers on WhatsApp get the car catalogue (prices, specs, colours, in stock or not) and their own enquiry, test
   drives, bookings, balance and registration, matched by their WhatsApp number only. Tried with the real AI on scratch
   data: a list of SUVs, a customer's delivery and balance, and a refusal for a friend's booking. Tests added
-  (`ai-lookups.spec`); not yet run.
+  (`ai-lookups.spec`); passing.
 
 ### Ready for Railway; code on GitHub (18 December 2026)
 
@@ -1056,7 +1073,7 @@ deliveries. Details in `docs/architecture.md`, "Employees".
 ### Formatted AI answers (18 December 2026)
 
 - The chat panel shows headings, bullet and numbered lists, bold and code; assistants lead with the answer and bold the
-  key figures. WhatsApp replies use WhatsApp's own bold. Tried with the real AI; test added (`whatsapp.spec`), not yet run.
+  key figures. WhatsApp replies use WhatsApp's own bold. Tried with the real AI; test added (`whatsapp.spec`), passing.
 
 ### WhatsApp inbox, lead assignment, payment reminders, stock to bookings (18 December 2026)
 

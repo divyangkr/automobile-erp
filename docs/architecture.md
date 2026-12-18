@@ -1017,12 +1017,18 @@ provider. Only the user's role name is put in the prompt, never their name, emai
 The Sales Assistant can add a lead (`add_lead`, `leads:write`) and draft a quotation (`draft_quotation`,
 `bookings:write`); the Finance Assistant can record a payment (`record_payment`, `payments:write`): the booking is found by
 reference, invoice number or customer name (several matches are listed back to ask), checked as Sales checks it, and
-saved with `BookingsService.recordPayment` (so it is on the invoice too); the card links to the booking. The model can only **prepare** one: the ERP checks it and the answer carries a card
+saved with `BookingsService.recordPayment` (so it is on the invoice too); the card links to the booking. The Sales Assistant can
+also schedule a follow-up (`schedule_follow_up`, `leads:write`), book an accepted quotation (`create_booking`), allocate a car
+(`allocate_vehicle`, `vehicles:write`, so admins only among chat users), hand a car over (`mark_delivered`) and take
+registration steps (`update_registration`, all `bookings:write`); the Finance Assistant can issue an invoice (`issue_invoice`,
+`invoices:write`). Together they cover a sale from lead to RC. The model can only **prepare** one: the ERP checks it and the answer carries a card
 (`AiProposal` on the message) with Confirm and Cancel. Nothing is saved until the user confirms.
 
 | Part | File | Role |
 | --- | --- | --- |
 | Actions | `tools/erp-actions.ts` | Builds the request with the forms' defaults, checks it with `LeadsService.check` or `QuotationsService.check`, and saves it with their `create` |
+| Deal actions | `tools/deal-actions.ts` | Follow-up, booking, allocation, invoice and handover through their modules' services |
+| Registration steps | `tools/registration-steps.ts` | One or more steps per card, saved in order through `RegistrationsService` as the confirming user (`apply` receives the user) |
 | Runner interface | `tools/action-runner.ts` | `ActionRunner` (`spec`, `prepare`, `apply`) and its token |
 | Decision | `ConversationService.decide` | Confirm or cancel. Owner only; permission and every rule checked again |
 
@@ -1037,6 +1043,18 @@ saved with `BookingsService.recordPayment` (so it is on the invoice too); the ca
   Sales. Warns when the number belongs to a customer or has an open lead; neither blocks it.
 - **Quotation:** for an existing lead or customer, always a draft. The ex-showroom price comes from the catalogue, never
   from the model; other charges only as the user stated them, with a note when registration or insurance is missing.
+- **Booking:** a draft or sent quotation is marked accepted on the same card; the advance and its mode are needed; expected
+  delivery defaults to 30 days. **Allocation:** the oldest matching car in the yard unless one is named. **Handover:** needs
+  the car allocated, in the yard and paid in full; unticked delivery checks (PDI, documents, accessories) are ticked on the
+  same card. **Follow-up:** an open lead or a customer, by ID or name; tomorrow by a call unless said.
+- **Registration steps:** several on one card ("documents, fees_paid, submit"); each is checked against the registration as
+  the earlier ones will leave it. On confirmation they are saved in order; a step already made is skipped, so if one fails
+  the card says what was saved and where it stopped, and confirming again carries on. The registration is found by REG ID,
+  booking reference, registration or application number, or customer name. Steps: start (from an allocated or delivered booking; RTO office defaults to MH-12 Pune), tick documents
+  (named or "all"), insurance, fees paid, submit, RTO response, number, RC generated, RC received, customer told. Each is
+  checked before the card is shown, and again by the service on confirmation. While
+  VAHAN is not connected, submitting also approves and numbers it, as on the screens; the card says so. Application,
+  policy and registration numbers come only from the user.
 - Only in staff conversations: not on WhatsApp, nor in the one-off `POST /api/ai/chat`.
 
 ### Conversations (AI-3)

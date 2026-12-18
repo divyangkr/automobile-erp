@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type {
   AiPaymentRequest,
+  AiRegistrationRequest,
   AiProposal,
   AuthUser,
   BookingView,
@@ -26,16 +27,11 @@ import { isActiveBooking } from '../../sales/sales.calculations';
 import { createQuotationSchema, PAYMENT_MODES, recordPaymentSchema } from '../../sales/sales.schema';
 import { SalesOverviewService } from '../../sales/sales-overview.service';
 import type { AiToolSpec } from '../providers/ai-provider';
-import type { ActionRunner, PreparedAction } from './action-runner';
+import type { ActionRunner, ErpAction as Action, PreparedAction } from './action-runner';
+import { DealActions } from './deal-actions';
+import { RegistrationSteps } from './registration-steps';
 import { findTool } from './tool-catalogue';
-import { parametersOf, schemaOf, type ToolField } from './tool-fields';
-
-interface Action {
-  guidance: string;
-  fields: Record<string, ToolField>;
-  prepare(input: unknown, user: AuthUser): Promise<PreparedAction>;
-  apply(request: AiProposal['request']): Promise<string>;
-}
+import { parametersOf, schemaOf } from './tool-fields';
 
 interface LeadDraft {
   fullName: string;
@@ -83,7 +79,7 @@ const rupees = (amount: number) => `₹${amount.toLocaleString('en-IN')}`;
 const day = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 /**
- * Adding a lead, drafting a quotation and recording a payment, through the same services and rules as the ERP's forms, with the forms'
+ * Adding a lead, drafting a quotation, recording a payment and registration steps (registration-steps.ts), through the same services and rules as the ERP's forms, with the forms'
  * defaults. Prices come from the catalogue, never from the model. To add an action: declare it in tool-catalogue.ts
  * (access "write"), list it on an agent, add it here and to AiProposal.
  */
@@ -99,6 +95,8 @@ export class ErpActions implements ActionRunner {
     private readonly sales: SalesOverviewService,
     private readonly bookings: BookingsService,
     private readonly invoices: InvoicesRepository,
+    registrationSteps: RegistrationSteps,
+    deals: DealActions,
   ) {
     this.actions = {
       add_lead: {
@@ -147,6 +145,13 @@ export class ErpActions implements ActionRunner {
           return bookingId;
         },
       },
+      update_registration: {
+        guidance: registrationSteps.guidance,
+        fields: registrationSteps.fields,
+        prepare: (input) => registrationSteps.prepare(input),
+        apply: (request, user) => registrationSteps.apply(request as AiRegistrationRequest, user),
+      },
+      ...deals.actions(),
     };
   }
 
@@ -159,8 +164,8 @@ export class ErpActions implements ActionRunner {
     return this.require(name).prepare(input, user);
   }
 
-  async apply(name: string, request: AiProposal['request']): Promise<string> {
-    return this.require(name).apply(request);
+  async apply(name: string, request: AiProposal['request'], user: AuthUser): Promise<string> {
+    return this.require(name).apply(request, user);
   }
 
   private async prepareLead(input: unknown, user: AuthUser): Promise<PreparedAction> {

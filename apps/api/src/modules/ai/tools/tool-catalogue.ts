@@ -2,8 +2,8 @@ import type { ErpModuleKey, Permission } from '@erp/shared-types';
 
 /**
  * Tools (actions) agents may be given. Built so far: the read-only lookups (erp-lookups.ts), and adding a
- * lead and drafting a quotation (erp-actions.ts), which the user confirms. The rest are declarations, described to the
- * model as not available.
+ * lead, a follow-up, a quotation, a booking, allocation, payment, invoice, handover and registration steps (erp-actions.ts),
+ * which the user confirms.
  * Each names its module, the user permission it needs, and whether it reads or changes records.
  */
 export interface AgentTool {
@@ -25,14 +25,19 @@ export const TOOL_CATALOGUE: readonly AgentTool[] = [
   // Sales
   { name: 'find_booking', description: 'Look up a booking, its balance and delivery', module: 'sales', permission: 'bookings:read', access: 'read' },
   { name: 'draft_quotation', description: 'Draft a quotation for a lead or customer', module: 'sales', permission: 'bookings:write', access: 'write' },
+  { name: 'create_booking', description: 'Book a quotation the customer accepted', module: 'sales', permission: 'bookings:write', access: 'write' },
+  { name: 'allocate_vehicle', description: 'Allocate a car from the yard to a booking', module: 'inventory', permission: 'vehicles:write', access: 'write' },
+  { name: 'mark_delivered', description: 'Hand over the car and complete the sale', module: 'sales', permission: 'bookings:write', access: 'write' },
   // RTO
   { name: 'find_registration', description: 'Look up a vehicle registration with the RTO', module: 'rto', permission: 'bookings:read', access: 'read' },
+  { name: 'update_registration', description: 'Take the next step on a vehicle registration', module: 'rto', permission: 'bookings:write', access: 'write' },
   // Inventory
   { name: 'check_stock', description: 'Check stock and incoming vehicles for a variant', module: 'inventory', permission: 'vehicles:read', access: 'read' },
   // Finance
   { name: 'find_invoice', description: 'Look up an invoice and its payments', module: 'finance', permission: 'invoices:read', access: 'read' },
   { name: 'outstanding_summary', description: 'Summarise outstanding invoices', module: 'finance', permission: 'invoices:read', access: 'read' },
   { name: 'record_payment', description: 'Record a payment against an invoice', module: 'finance', permission: 'payments:write', access: 'write' },
+  { name: 'issue_invoice', description: 'Issue the vehicle invoice for a booking', module: 'finance', permission: 'invoices:write', access: 'write' },
   // Management
   { name: 'dashboard_summary', description: 'Give the key figures across the dealership for a period', module: 'dashboard', permission: 'bookings:read', access: 'read' },
   { name: 'sales_report', description: 'Report bookings and deliveries for a period', module: 'sales', permission: 'bookings:read', access: 'read' },

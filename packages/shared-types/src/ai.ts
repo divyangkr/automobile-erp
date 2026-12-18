@@ -1,7 +1,18 @@
-import type { CreateLeadRequest } from './crm';
+import type { CreateFollowUpRequest, CreateLeadRequest } from './crm';
+import type { CreateInvoiceRequest } from './finance';
 import type { ErpModuleKey } from './modules';
 import type { BaseRecord, IsoDateTime } from './records';
-import type { CreateQuotationRequest, RecordPaymentRequest } from './sales';
+import type {
+  AllotNumberRequest,
+  CreateRegistrationRequest,
+  CustomerUpdateKind,
+  RecordRcRequest,
+  RegistrationDecisionRequest,
+  RegistrationDocument,
+  SubmitRegistrationRequest,
+  UpdateRegistrationRequest,
+} from './registrations';
+import type { CompleteDeliveryRequest, ConvertQuotationRequest, CreateQuotationRequest, RecordPaymentRequest, UpdateDeliveryRequest } from './sales';
 
 /** AI foundation (AI-1): a test agent behind a provider interface. Credentials stay in the API. */
 
@@ -83,8 +94,71 @@ export interface AiPaymentRequest extends RecordPaymentRequest {
   bookingId: string;
 }
 
+/** One step of a vehicle registration, as the RTO screens make it. */
+export type AiRegistrationStep =
+  | 'start'
+  | 'documents'
+  | 'insurance'
+  | 'fees_paid'
+  | 'submit'
+  | 'rto_response'
+  | 'number'
+  | 'rc_generated'
+  | 'rc_received'
+  | 'customer_told';
+
+/** One registration step and its request. */
+export interface AiRegistrationStepRequest {
+  step: AiRegistrationStep;
+  start?: CreateRegistrationRequest;
+  /** "all": whatever is still open when it is saved. */
+  documents?: RegistrationDocument[] | 'all';
+  details?: Partial<UpdateRegistrationRequest>;
+  submit?: SubmitRegistrationRequest;
+  decision?: RegistrationDecisionRequest;
+  number?: AllotNumberRequest;
+  rc?: RecordRcRequest;
+  told?: CustomerUpdateKind;
+}
+
+/** Registration steps the assistant prepared, saved in order on one confirmation. No registration yet when the first is "start". */
+export interface AiRegistrationRequest {
+  registrationId?: string;
+  steps: AiRegistrationStepRequest[];
+}
+
+/** An accepted quotation booked (marked accepted first when the customer said yes to a draft or sent one). */
+export interface AiBookingRequest {
+  quotationId: string;
+  markAccepted: boolean;
+  convert: ConvertQuotationRequest;
+}
+
+export interface AiAllocationRequest {
+  bookingId: string;
+  vehicleId: string;
+}
+
+/** The handover, with any delivery checks still to tick saved first. */
+export interface AiDeliveryRequest {
+  bookingId: string;
+  checks?: UpdateDeliveryRequest;
+  deliver: CompleteDeliveryRequest;
+}
+
+export type AiAction =
+  | 'add_lead'
+  | 'schedule_follow_up'
+  | 'draft_quotation'
+  | 'create_booking'
+  | 'allocate_vehicle'
+  | 'record_payment'
+  | 'issue_invoice'
+  | 'mark_delivered'
+  | 'update_registration';
+
 export interface AiProposal {
-  action: 'add_lead' | 'draft_quotation' | 'record_payment';
+  action: AiAction;
   /** e.g. "New lead". */
   title: string;
   /** What would be saved, as shown to the user. */
@@ -92,11 +166,20 @@ export interface AiProposal {
   /** Things to check first, e.g. an open lead on the same number. */
   warnings: string[];
   /** What is sent to CRM or Sales on confirmation. */
-  request: CreateLeadRequest | CreateQuotationRequest | AiPaymentRequest;
+  request:
+    | CreateLeadRequest
+    | CreateFollowUpRequest
+    | CreateQuotationRequest
+    | AiBookingRequest
+    | AiAllocationRequest
+    | AiPaymentRequest
+    | CreateInvoiceRequest
+    | AiDeliveryRequest
+    | AiRegistrationRequest;
   /** replaced: the agent prepared another one after it. */
   status: 'pending' | 'confirmed' | 'cancelled' | 'replaced';
   decidedAt?: IsoDateTime;
-  /** The lead or quotation created, or the booking the payment was recorded on. */
+  /** The record made or changed: lead, customer (follow-up), quotation, booking, invoice or registration. */
   recordId?: string;
 }
 

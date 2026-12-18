@@ -7,6 +7,7 @@ import { endConversation, getConversation, listConversations, sendMessage, start
 import { ApiError, errorMessage } from '@/lib/api/client';
 import { useAuth } from '@/lib/auth/AuthProvider';
 import { ProposalCard } from './ProposalCard';
+import { TodayTasks } from './TodayTasks';
 import { FormattedText } from './FormattedText';
 import styles from './ChatLauncher.module.css';
 
@@ -84,7 +85,14 @@ const TOOL_STATUS: Record<string, string> = {
   add_lead: 'Preparing the lead…',
   find_booking: 'Checking bookings…',
   draft_quotation: 'Preparing the quotation…',
+  schedule_follow_up: 'Preparing the follow-up…',
+  create_booking: 'Preparing the booking…',
+  allocate_vehicle: 'Finding a car…',
+  mark_delivered: 'Preparing the handover…',
+  issue_invoice: 'Preparing the invoice…',
+  record_payment: 'Preparing the payment…',
   find_registration: 'Checking registrations…',
+  update_registration: 'Preparing the registration step…',
   check_stock: 'Checking stock…',
   find_invoice: 'Checking invoices…',
   outstanding_summary: 'Checking balances…',
@@ -299,6 +307,7 @@ function Chat({ inBar }: { inBar: boolean }) {
               <div className={styles.empty}>
                 <p className={styles.emptyTitle}>{useCase.label} assistant</p>
                 <p className={styles.emptyText}>{useCase.intro}</p>
+                <TodayTasks tab={useCase.key} onAsk={(prompt) => void send(prompt)} />
                 <div className={styles.suggestions}>
                   {useCase.suggestions.map((s) => (
                     <button key={s} type="button" className={styles.suggestion} onClick={() => void send(s)}>

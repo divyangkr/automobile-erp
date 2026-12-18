@@ -8,10 +8,17 @@ import { decideProposal } from '@/lib/api/ai';
 import { errorMessage } from '@/lib/api/client';
 import styles from './ChatLauncher.module.css';
 
-const RECORD: Record<AiProposal['action'], { path: string; open: string }> = {
-  add_lead: { path: '/crm/leads', open: 'Open lead' },
-  draft_quotation: { path: '/sales/quotations', open: 'Open quotation' },
-  record_payment: { path: '/sales/bookings', open: 'Open booking' },
+/** Where the saved record opens, from its ID. */
+const RECORD: Record<AiProposal['action'], { href: (id: string) => string; open: string }> = {
+  add_lead: { href: (id) => `/crm/leads/${id}`, open: 'Open lead' },
+  schedule_follow_up: { href: (id) => (id.startsWith('CUS-') ? `/crm/customers/${id}` : `/crm/leads/${id}`), open: 'Open' },
+  draft_quotation: { href: (id) => `/sales/quotations/${id}`, open: 'Open quotation' },
+  create_booking: { href: (id) => `/sales/bookings/${id}`, open: 'Open booking' },
+  allocate_vehicle: { href: (id) => `/sales/bookings/${id}`, open: 'Open booking' },
+  record_payment: { href: (id) => `/sales/bookings/${id}`, open: 'Open booking' },
+  issue_invoice: { href: (id) => `/finance/invoices/${id}`, open: 'Open invoice' },
+  mark_delivered: { href: (id) => `/sales/bookings/${id}`, open: 'Open booking' },
+  update_registration: { href: (id) => `/rto/${id}`, open: 'Open registration' },
 };
 
 interface ProposalCardProps {
@@ -42,7 +49,7 @@ export function ProposalCard({ conversationId, messageId, proposal, enabled, onD
     }
   };
 
-  const { path, open } = RECORD[proposal.action];
+  const { href, open } = RECORD[proposal.action];
   const pending = proposal.status === 'pending';
   return (
     <section className={`${styles.card} ${pending ? styles.cardPending : ''}`} aria-label={proposal.title}>
@@ -78,7 +85,7 @@ export function ProposalCard({ conversationId, messageId, proposal, enabled, onD
         ) : proposal.status === 'confirmed' ? (
           <>
             <span className={styles.saved}>Saved</span>
-            <Link href={`${path}/${proposal.recordId}`} onClick={onOpen}>
+            <Link href={href(proposal.recordId ?? '')} onClick={onOpen}>
               {open}
             </Link>
           </>

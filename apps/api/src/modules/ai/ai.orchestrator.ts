@@ -115,7 +115,7 @@ export class AiOrchestrator {
   async applyAction(agentId: string, proposal: Pick<AiProposal, 'action' | 'request'>, user: AuthUser): Promise<string> {
     this.authoriseAction(agentId, proposal.action, user);
     if (!this.actions) throw new NotFoundException(`"${proposal.action}" is not available`);
-    const recordId = await this.actions.apply(proposal.action, proposal.request);
+    const recordId = await this.actions.apply(proposal.action, proposal.request, user);
     this.logger.log(`agent=${agentId} user=${user.id} confirmed action=${proposal.action} record=${recordId}`);
     return recordId;
   }

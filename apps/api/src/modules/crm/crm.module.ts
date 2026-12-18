@@ -39,6 +39,6 @@ import { QuotationsRepository } from '../sales/quotations.repository';
     QuotationsRepository,
     BookingsRepository,
   ],
-  exports: [CrmOverviewService, CustomersRepository, CustomersService, LeadsRepository, LeadsService, FollowUpsRepository, TestDrivesRepository],
+  exports: [CrmOverviewService, CustomersRepository, CustomersService, LeadsRepository, LeadsService, FollowUpsRepository, FollowUpsService, TestDrivesRepository],
 })
 export class CrmModule {}

@@ -19,6 +19,8 @@ import { RegistrationsModule } from '../registrations/registrations.module';
 import { SalesModule } from '../sales/sales.module';
 import { ACTION_RUNNER } from './tools/action-runner';
 import { ErpActions } from './tools/erp-actions';
+import { DealActions } from './tools/deal-actions';
+import { RegistrationSteps } from './tools/registration-steps';
 import { ErpLookups } from './tools/erp-lookups';
 import { CustomerLookups } from './tools/customer-lookups';
 import { TOOL_RUNNER } from './tools/tool-runner';
@@ -49,6 +51,8 @@ import { OpenAiProvider } from './providers/openai.provider';
     { provide: AI_AGENTS, useValue: ERP_AGENTS },
     AgentRegistry,
     { provide: TOOL_RUNNER, useClass: ErpLookups },
+    RegistrationSteps,
+    DealActions,
     { provide: ACTION_RUNNER, useClass: ErpActions },
     CustomerLookups,
     AiOrchestrator,
