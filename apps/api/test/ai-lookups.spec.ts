@@ -81,12 +81,12 @@ describe('AI-6 lookups', () => {
       assert.deepEqual(built.map((t) => t.name).sort(), [
         'check_stock',
         'dashboard_summary',
+        'finance_report',
         'find_booking',
         'find_customer',
         'find_invoice',
         'find_lead',
         'find_registration',
-        'finance_report',
         'outstanding_summary',
         'sales_report',
         'team_summary',
@@ -222,9 +222,11 @@ describe('AI-6 lookups', () => {
 
     it("refuses a tool the agent or the user may not use, and one that changes records", async () => {
       const calls = ['find_invoice', 'draft_quotation', 'nonsense'].map((name, i) => ({ id: `c${i}`, name, input: {} }));
-      const provider = new ScriptedProvider([calls]);
+      // A change asked of the small model is asked again of the medium one, which then gets the refusals.
+      const provider = new ScriptedProvider([calls, calls]);
       await ask(provider);
-      assert.ok(provider.requests[1].steps![0].results.every((r) => r.failed && r.output.startsWith('Not run')));
+      assert.equal(provider.requests[1].tier, 'medium');
+      assert.ok(provider.requests[2].steps![0].results.every((r) => r.failed && r.output.startsWith('Not run')));
 
       const noBookings = { ...userAs('admin'), permissions: userAs('admin').permissions.filter((p) => p !== 'bookings:read') };
       const other = new ScriptedProvider([[{ id: 'c1', name: 'find_booking', input: {} }]]);

@@ -84,7 +84,7 @@ describe('AI routes (end to end, no key)', () => {
     assert.deepEqual((await agents(tokens.admin)).map((a) => a.id), ['sales', 'customer-engagement', 'finance', 'management']);
     assert.deepEqual((await agents(tokens.sales)).map((a) => a.id), ['sales', 'customer-engagement']);
     const finance = (await agents(tokens.accounts)).find((a) => a.id === 'finance');
-    assert.deepEqual(finance?.actions.map((a) => a.name), ['find_invoice', 'outstanding_summary', 'record_payment']);
+    assert.deepEqual(finance?.actions.map((a) => a.name), ['find_invoice', 'outstanding_summary', 'finance_report', 'record_payment']);
     assert.equal((await call('GET', '/ai/agents')).status, 401);
   });
 
