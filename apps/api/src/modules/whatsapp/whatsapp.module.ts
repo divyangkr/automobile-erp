@@ -2,12 +2,14 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, type ConfigType } from '@nestjs/config';
 import { AiModule } from '../ai/ai.module';
 import { CrmModule } from '../crm/crm.module';
+import { SalesModule } from '../sales/sales.module';
 import { TwilioWhatsAppSender, WHATSAPP_SENDER } from './twilio.sender';
 import { whatsappConfig } from './whatsapp.config';
 import { WhatsAppController, WhatsAppWebhookController } from './whatsapp.controller';
 import { WhatsAppEnquiries } from './whatsapp.leads';
 import { JsonWhatsAppLogStore, WHATSAPP_LOG } from './whatsapp.log';
 import { WhatsAppFollowUps } from './whatsapp.follow-ups';
+import { WhatsAppQuotations } from './whatsapp.quotations';
 import { WhatsAppService } from './whatsapp.service';
 
 /**
@@ -17,7 +19,7 @@ import { WhatsAppService } from './whatsapp.service';
  * what customers ask staff to do becomes a follow-up (WhatsAppEnquiries, read by the AI module's FollowUpReader).
  */
 @Module({
-  imports: [ConfigModule.forFeature(whatsappConfig), AiModule, CrmModule],
+  imports: [ConfigModule.forFeature(whatsappConfig), AiModule, CrmModule, SalesModule],
   controllers: [WhatsAppWebhookController, WhatsAppController],
   providers: [
     { provide: WHATSAPP_SENDER, inject: [whatsappConfig.KEY], useFactory: (config: ConfigType<typeof whatsappConfig>) => new TwilioWhatsAppSender(config) },
@@ -25,6 +27,7 @@ import { WhatsAppService } from './whatsapp.service';
     WhatsAppEnquiries,
     WhatsAppService,
     WhatsAppFollowUps,
+    WhatsAppQuotations,
   ],
 })
 export class WhatsAppModule {}

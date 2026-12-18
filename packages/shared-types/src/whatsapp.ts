@@ -1,5 +1,16 @@
 import type { ConversationDetail, ConversationSummary } from './ai';
 import type { BaseRecord, IsoDateTime } from './records';
+import type { QuotationStatus } from './sales';
+
+/** GET /api/whatsapp/quotations/:id: a quotation as it would be sent to the customer. */
+export interface QuotationForWhatsApp {
+  status: QuotationStatus;
+  customerName: string;
+  phone?: string;
+  text: string;
+  /** Why it cannot be sent from the dealership's number now; absent when it can. */
+  blocked?: string;
+}
 
 /**
  * WhatsApp through Twilio (AI-4). Messages themselves are kept in the AI conversation; this log keeps one row per

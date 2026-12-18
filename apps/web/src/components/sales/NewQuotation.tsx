@@ -24,7 +24,7 @@ export function NewQuotation({
   /** Quote a lead directly; a customer is made when the quotation is booked. */
   lead?: { id: string; label: string };
   onClose?: () => void;
-  /** Stay where the box was opened (e.g. the lead page) instead of opening the new quotation. */
+  /** Stay where the box was opened (e.g. the lead page) instead of opening the new quotation. One that could not be sent is opened, to send it another way. */
   onSaved?: (quotation: QuotationView) => void;
 }) {
   const { can } = useAuth();
@@ -42,7 +42,7 @@ export function NewQuotation({
           lead={lead}
           executives={executives}
           onCancel={close}
-          onSaved={onSaved ?? ((q) => router.push(`/sales/quotations/${q.id}?created=1`))}
+          onSaved={(q, unsent) => (onSaved && !unsent ? onSaved(q) : router.push(`/sales/quotations/${q.id}?created=1${unsent ? '&send=1' : ''}`))}
         />
       ) : (
         <Alert tone="error" title="Not allowed">

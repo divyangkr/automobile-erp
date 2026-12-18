@@ -25,7 +25,7 @@ export const TOOL_CATALOGUE: readonly AgentTool[] = [
   { name: 'draft_customer_message', description: 'Draft a message to a customer (not sent)', module: 'crm', permission: 'customers:read', access: 'read' },
   // Sales
   { name: 'find_booking', description: 'Look up a booking, its balance and delivery', module: 'sales', permission: 'bookings:read', access: 'read' },
-  { name: 'draft_quotation', description: 'Draft a quotation for a lead or customer', module: 'sales', permission: 'bookings:write', access: 'write' },
+  { name: 'draft_quotation', description: 'Make a quotation for a lead or customer and send it to them', module: 'sales', permission: 'bookings:write', access: 'write' },
   { name: 'create_booking', description: 'Book a quotation the customer accepted', module: 'sales', permission: 'bookings:write', access: 'write' },
   { name: 'allocate_vehicle', description: 'Allocate a car from the yard to a booking', module: 'inventory', permission: 'vehicles:write', access: 'write' },
   { name: 'mark_delivered', description: 'Hand over the car and complete the sale', module: 'sales', permission: 'bookings:write', access: 'write' },

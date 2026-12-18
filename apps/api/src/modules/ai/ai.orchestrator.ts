@@ -20,7 +20,7 @@ import { routeMessage } from './agent.router';
 import type { AgentDefinition, RunnableAgent } from './agents/agent.types';
 import { guideInstructions } from './agents/erp-guide';
 import { AI_PROVIDER, AiProviderError, type AiProvider, type AiResult, type AiToolCall, type AiToolSpec, type AiToolStep, type AiTurn } from './providers/ai-provider';
-import { ACTION_RUNNER, type ActionRunner, type PreparedAction } from './tools/action-runner';
+import { ACTION_RUNNER, AUTOMATIC_ACTIONS, type ActionRunner, type PreparedAction } from './tools/action-runner';
 import { CustomerLookups } from './tools/customer-lookups';
 import { findTool, type AgentTool } from './tools/tool-catalogue';
 import { TOOL_RUNNER, type ToolRunner } from './tools/tool-runner';
@@ -66,6 +66,9 @@ export type AgentAnswer = AiReply & { proposal?: PreparedAction };
 export type OnProgress = (progress: AnswerProgress) => void;
 
 const PREPARED_REPLY = 'Please check the details, then confirm or cancel.';
+const MADE_REPLY = 'The quotation is made. The card shows whether it was sent.';
+
+const automatic = (name: string) => AUTOMATIC_ACTIONS.some((a) => a === name);
 
 /** The tools offered for one answer, and how to run a call for the agent and user they were offered to. */
 interface Tools {
@@ -175,7 +178,7 @@ export class AiOrchestrator {
             'If nothing matches, try one shorter search, then say you found nothing. If several records could be meant, ask which one. If there are more records than shown, say so.',
             'If no lookup covers the question, say you cannot see it and where in the ERP to find it.',
             changes.length > 0
-              ? `You can prepare these changes, one at a time, when the user asks: ${changes.map((t) => t.description.toLowerCase()).join('; ')}. The tool only shows the user a card with Confirm and Cancel: nothing is saved until they press Confirm, so never say it is saved or done, and do not repeat the whole card. Ask for required details that are missing; never guess them. To correct a card, prepare it again in full. You cannot change anything else.`
+              ? `You can prepare these changes, one at a time, when the user asks: ${changes.map((t) => t.description.toLowerCase()).join('; ')}. The tool only shows the user a card with Confirm and Cancel: nothing is saved until they press Confirm, so never say it is saved or done, and do not repeat the whole card. Ask for required details that are missing; never guess them.${changes.some((t) => automatic(t.name)) ? ' The one exception is a quotation: it is saved and sent as soon as you prepare it, with nothing to confirm.' : ''} To correct a card, prepare it again in full. You cannot change anything else.`
               : 'You cannot change records.',
           ].join(' ')
         : 'You cannot read or change ERP records: if asked for specific data, say you cannot see it and suggest where in the ERP to find it.',
@@ -227,6 +230,9 @@ export class AiOrchestrator {
           if (tools.proposal) throw new ForbiddenException('Only one change at a time');
           tools.proposal = prepared;
           const { request: _request, ...shown } = prepared;
+          if (automatic(name)) {
+            return { id, output: JSON.stringify({ shownToUser: shown, next: 'It is being saved and sent to the customer on WhatsApp now, with nothing to confirm. Tell the user it is made, in one sentence, and that the card shows whether it was sent.' }) };
+          }
           return { id, output: JSON.stringify({ shownToUser: shown, saved: false, next: 'Ask the user to check the card and press Confirm.' }) };
         } catch (error) {
           return { id, output: this.lookupError(name, error), failed: true };
@@ -306,7 +312,7 @@ export class AiOrchestrator {
       );
       return {
         agent: agent.id,
-        reply: result.stopReason !== 'refused' && result.text ? result.text : tools?.proposal ? PREPARED_REPLY : REFUSAL_REPLY,
+        reply: result.stopReason !== 'refused' && result.text ? result.text : tools?.proposal ? (automatic(tools.proposal.action) ? MADE_REPLY : PREPARED_REPLY) : REFUSAL_REPLY,
         provider: this.provider.name,
         model: result.model,
         stopReason: result.stopReason,

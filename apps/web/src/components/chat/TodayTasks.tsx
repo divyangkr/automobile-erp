@@ -48,7 +48,7 @@ function TaskList({ tasks, onAsk, disabled }: { tasks: PendingTask[]; onAsk: Pro
 }
 
 /**
- * Today's overdue and due work for this chat tab, each a button that asks the assistant to prepare it. Shown on an
+ * Today's overdue and due work for this chat tab, in a menu like the example questions, each a button that asks the assistant to prepare it. Shown on an
  * empty chat; nothing when there is nothing due or the tasks cannot be loaded.
  */
 export function TodayTasks({ tab, onAsk }: Props) {
@@ -58,13 +58,22 @@ export function TodayTasks({ tab, onAsk }: Props) {
   if (due.length === 0) return null;
   const overdue = due.filter((t) => t.urgency === 'overdue').length;
   return (
-    <section className={styles.today} aria-label="Due today">
-      <p className={styles.todayTitle}>
-        Today · {plural(due.length, 'task')}
-        {overdue > 0 && <span className={styles.todayLate}>{overdue} overdue</span>}
-      </p>
-      <TaskList tasks={due.slice(0, SHOWN)} onAsk={onAsk} />
-    </section>
+    <details name="chat-suggestions" className={styles.suggestionGroup}>
+      <summary>
+        <span className={styles.todayTitle}>
+          Today · {plural(due.length, 'task')}
+          {overdue > 0 && <span className={styles.todayLate}>{overdue} overdue</span>}
+        </span>
+      </summary>
+      {due.slice(0, SHOWN).map((t) => (
+        <button key={t.id} type="button" onClick={() => onAsk(ASK[t.type].prompt(t))}>
+          <span className={styles.todayTask}>{t.title}</span>
+          <span className={styles.todayDetail}>
+            {dueLabel(t)} · {t.detail}
+          </span>
+        </button>
+      ))}
+    </details>
   );
 }
 

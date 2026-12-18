@@ -415,21 +415,13 @@
 }
 
 /* Today's tasks on an empty chat (TodayTasks). */
-.today {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  width: 100%;
-  margin-bottom: var(--space-2);
-}
-
 .todayTitle {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   margin: 0;
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .todayLate {
@@ -458,10 +450,12 @@
 }
 
 .todayTask {
+  display: block;
   font-weight: 500;
 }
 
 .todayDetail {
+  display: block;
   font-size: var(--text-xs);
   color: var(--color-text-muted);
   overflow-wrap: anywhere;
@@ -495,4 +489,73 @@
 .suggestion:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* Under a saved quotation: whether it was sent. */
+.cardSend {
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Example questions under a heading that opens and closes. */
+.suggestionGroup {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  text-align: left;
+  overflow: hidden;
+}
+
+.suggestionGroup summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3);
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+
+.suggestionGroup summary::-webkit-details-marker {
+  display: none;
+}
+
+.suggestionGroup summary::after {
+  width: 7px;
+  height: 7px;
+  margin-right: 3px;
+  border-right: 2px solid var(--color-text-muted);
+  border-bottom: 2px solid var(--color-text-muted);
+  content: '';
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.suggestionGroup[open] summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.suggestionGroup summary:hover,
+.suggestionGroup button:hover {
+  color: var(--color-primary);
+}
+
+.suggestionGroup summary:focus-visible,
+.suggestionGroup button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.suggestionGroup button {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  background: none;
+  font: inherit;
+  color: var(--color-text-secondary);
+  text-align: left;
+  cursor: pointer;
 }

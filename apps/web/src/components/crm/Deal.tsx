@@ -212,7 +212,7 @@ export function DealSections({
             quotation={panel.quotation}
             executives={executives}
             onCancel={close}
-            onSaved={(q) => done({ tone: 'success', text: q.status === 'sent' ? `Quotation ${q.id} marked sent.` : `Draft ${q.id} saved.` })}
+            onSaved={(q, unsent) => done(unsent ? { tone: 'error', text: `Draft ${q.id} is saved but could not be sent on WhatsApp. Open it to send it another way.` } : { tone: 'success', text: q.status === 'sent' ? `Quotation ${q.id} sent.` : `Draft ${q.id} saved.` })}
           />
         </Modal>
       )}

@@ -21,6 +21,7 @@ import { TwilioWhatsAppSender, WhatsAppSendError, type OutgoingWhatsApp, type Wh
 import { loadWhatsAppConfig, type WhatsAppConfig } from '../src/modules/whatsapp/whatsapp.config';
 import { JsonWhatsAppLogStore } from '../src/modules/whatsapp/whatsapp.log';
 import { dueOnWhatsApp, isSendingHour } from '../src/modules/whatsapp/whatsapp.follow-ups';
+import { quotationMessage } from '../src/modules/whatsapp/whatsapp.quotations';
 import { parseFollowUp } from '../src/modules/ai/follow-up-reader';
 import { enquiryName, indianMobile, knownName, leastBusy, needsLead, openWhatsAppFollowUp } from '../src/modules/whatsapp/whatsapp.leads';
 import { isLaterStatus, maskNumber, NOTICES, parseInbound, parseStatus, splitForWhatsApp, toWhatsAppText, wantsPerson } from '../src/modules/whatsapp/whatsapp.messages';
@@ -111,6 +112,16 @@ describe('Follow-ups from WhatsApp', () => {
     assert.equal(isSendingHour(new Date('2026-12-18T03:00:00Z')), false); // 08:30 in India
     assert.equal(isSendingHour(new Date('2026-12-18T04:00:00Z')), true); // 09:30
     assert.equal(isSendingHour(new Date('2026-12-18T14:30:00Z')), false); // 20:00
+  });
+
+  it('writes a quotation from its saved figures, without the internal notes', () => {
+    const text = quotationMessage({
+      id: 'QTN-0001', customerName: 'Asha', model: 'Sedan', variant: 'VX', colour: 'Ocean Blue', status: 'draft', quotationDate: today, validUntil: '2027-01-02',
+      exShowroomPrice: 1145000, registrationCharges: 0, insuranceCharges: 42000, accessoriesCharges: 0, extendedWarrantyCharges: 0, otherCharges: 0, discount: 10000,
+      totalAmount: 1177000, notes: 'Push hard', createdAt: '', updatedAt: '',
+    } as never);
+    for (const part of ['*Sedan VX* in Ocean Blue', 'Insurance: ₹42,000', 'Discount: −₹10,000', '*Total: ₹11,77,000*', 'Not included: registration.', '2 January 2027']) assert.ok(text.includes(part), part);
+    assert.ok(!text.includes('Push hard') && !text.includes('Accessories'));
   });
 
   it('only picks the pending follow-up that came from WhatsApp', () => {

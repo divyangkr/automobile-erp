@@ -7,6 +7,8 @@ export interface MessengerPort {
   check(mobile: string): Promise<string>;
   /** Sends it, checking again. Returns the conversation's ID. */
   send(mobile: string, text: string, user: AuthUser): Promise<string>;
+  /** Sends a quotation to its customer or lead and marks it sent. Throws, saying why, when it cannot be sent now. */
+  sendQuotation(id: string, user: AuthUser): Promise<void>;
 }
 
 /** Where the channel plugs itself in, so the AI module does not depend on it. */
@@ -24,6 +26,10 @@ export class CustomerMessenger implements MessengerPort {
 
   async send(mobile: string, text: string, user: AuthUser): Promise<string> {
     return this.ready().send(mobile, text, user);
+  }
+
+  async sendQuotation(id: string, user: AuthUser): Promise<void> {
+    return this.ready().sendQuotation(id, user);
   }
 
   private ready(): MessengerPort {

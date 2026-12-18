@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 import type { PriceBreakdown, QuotationView, SalesExecutive } from '@erp/shared-types';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
+import { sendQuotationOnWhatsApp } from '@/lib/api/whatsapp';
+import { useAuth } from '@/lib/auth/AuthProvider';
 import { RupeeField, SelectField, TextAreaField, TextField } from '@/components/ui/FormField';
 import { executiveOptions, nullable, optional } from '@/components/crm/shared';
 import { listCustomers } from '@/lib/api/crm';
 import { createQuotation, setQuotationStatus, updateQuotation } from '@/lib/api/sales';
-import { useAuth } from '@/lib/auth/AuthProvider';
 import { localToday } from '@/lib/dashboard/date-range';
 import { useForm } from '@/lib/forms/useForm';
 import { rules, type Validator } from '@/lib/forms/validation';
@@ -36,7 +37,8 @@ interface QuotationFormProps {
   /** Quote a lead that is not a customer yet: booking the quotation makes them one. */
   lead?: { id: string; label: string };
   executives: SalesExecutive[];
-  onSaved: (quotation: QuotationView) => void;
+  /** `unsent`: it was to be sent on WhatsApp but could not be, so it is still a draft. */
+  onSaved: (quotation: QuotationView, unsent: boolean) => void;
   onCancel: () => void;
 }
 
@@ -77,7 +79,9 @@ export function QuotationForm({ quotation, customerId, modelOfInterest, lead, ex
     };
   });
 
-  // Which button saved the form: "Save draft" (also Enter) or "Mark as sent".
+  const { can } = useAuth();
+  const canSend = can('customers:write');
+  // Which button saved the form: "Save draft" (also Enter) or "Save and send".
   const sendAs = useRef<'draft' | 'sent'>('draft');
   const isDraft = !quotation || quotation.status === 'draft';
 
@@ -119,7 +123,7 @@ export function QuotationForm({ quotation, customerId, modelOfInterest, lead, ex
             quotationDate: values.quotationDate,
             validUntil: values.validUntil,
             notes: nullable(values.notes),
-          }).then((q) => (isDraft && sendAs.current === 'sent' ? setQuotationStatus(q.id, 'sent') : q))
+          })
         : await createQuotation({
             ...price,
             customerId: optional(values.customerId),
@@ -130,10 +134,15 @@ export function QuotationForm({ quotation, customerId, modelOfInterest, lead, ex
             colour: optional(values.colour),
             quotationDate: values.quotationDate,
             validUntil: values.validUntil,
-            status: sendAs.current,
+            status: 'draft',
             notes: optional(values.notes),
           });
-      onSaved(saved);
+      if (!isDraft || sendAs.current === 'draft') return onSaved(saved, false);
+      // Roles that cannot message customers only mark it sent.
+      if (!canSend) return onSaved(await setQuotationStatus(saved.id, 'sent'), false);
+      // Already saved, so a failure here must not bring the form back: it would be made twice.
+      const sent = await sendQuotationOnWhatsApp(saved.id).catch(() => undefined);
+      onSaved(sent ?? saved, !sent);
     },
   });
 
@@ -272,7 +281,7 @@ export function QuotationForm({ quotation, customerId, modelOfInterest, lead, ex
               Save draft
             </Button>
             <Button type="submit" loading={form.submitting && sendAs.current === 'sent'} disabled={form.submitting} onClick={() => (sendAs.current = 'sent')}>
-              Mark as sent
+              {canSend ? 'Save and send' : 'Mark as sent'}
             </Button>
           </>
         ) : (

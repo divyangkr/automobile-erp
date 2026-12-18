@@ -1,7 +1,6 @@
 import { Injectable, Logger, type OnApplicationShutdown, type OnModuleInit } from '@nestjs/common';
 import type { FollowUp } from '@erp/shared-types';
 import { addDays, BUSINESS_TIME_ZONE, todayInIndia } from '../../common/dates';
-import { CustomerMessenger } from '../ai/tools/customer-messenger';
 import { ACTIVE_LEAD_STATUSES } from '../crm/crm.rules';
 import { CustomersRepository } from '../crm/customers.repository';
 import { FollowUpsRepository } from '../crm/follow-ups.repository';
@@ -44,11 +43,9 @@ export class WhatsAppFollowUps implements OnModuleInit, OnApplicationShutdown {
     private readonly rules: FollowUpsService,
     private readonly leads: LeadsRepository,
     private readonly customers: CustomersRepository,
-    private readonly messenger: CustomerMessenger,
   ) {}
 
   onModuleInit(): void {
-    this.messenger.connect(this.whatsapp);
     if (!this.whatsapp.configured) return;
     this.timer = setInterval(() => void this.run(), EVERY_MS);
     this.timer.unref();

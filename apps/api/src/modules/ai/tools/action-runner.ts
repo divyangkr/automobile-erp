@@ -5,9 +5,12 @@ import type { ToolField } from './tool-fields';
 /** A change worked out and checked, but not made: what the user sees, and the request to run once they confirm. */
 export type PreparedAction = Omit<AiProposal, 'status' | 'decidedAt' | 'recordId'>;
 
+/** Actions made at once, without Confirm: a quotation the user asked for is saved and sent straight away. */
+export const AUTOMATIC_ACTIONS: readonly AiProposal['action'][] = ['draft_quotation'];
+
 /**
- * The actions that change records. The model can only prepare one; nothing but the user's own confirmation
- * (ConversationService.confirm) calls `apply`. The orchestrator checks permission before each.
+ * The actions that change records. The model can only prepare one; apart from AUTOMATIC_ACTIONS, nothing but the
+ * user's own confirmation (ConversationService.decide) calls `apply`. The orchestrator checks permission before each.
  */
 export interface ActionRunner {
   spec(name: string): AiToolSpec | undefined;

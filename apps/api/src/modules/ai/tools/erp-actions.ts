@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import type {
   AiPaymentRequest,
   AiRegistrationRequest,
@@ -28,6 +28,7 @@ import { createQuotationSchema, PAYMENT_MODES, recordPaymentSchema } from '../..
 import { SalesOverviewService } from '../../sales/sales-overview.service';
 import type { AiToolSpec } from '../providers/ai-provider';
 import type { ActionRunner, ErpAction as Action, PreparedAction } from './action-runner';
+import { CustomerMessenger } from './customer-messenger';
 import { DealActions } from './deal-actions';
 import { RegistrationSteps } from './registration-steps';
 import { findTool } from './tool-catalogue';
@@ -85,6 +86,7 @@ const day = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString('
  */
 @Injectable()
 export class ErpActions implements ActionRunner {
+  private readonly logger = new Logger(ErpActions.name);
   private readonly actions: Record<string, Action>;
 
   constructor(
@@ -95,6 +97,7 @@ export class ErpActions implements ActionRunner {
     private readonly sales: SalesOverviewService,
     private readonly bookings: BookingsService,
     private readonly invoices: InvoicesRepository,
+    private readonly messenger: CustomerMessenger,
     registrationSteps: RegistrationSteps,
     deals: DealActions,
   ) {
@@ -115,7 +118,7 @@ export class ErpActions implements ActionRunner {
       },
       draft_quotation: {
         guidance:
-          'Find the lead or customer first and give their ID (a new person needs a lead, confirmed, first). The ex-showroom price is filled in from the catalogue. Give other amounts only if the user stated them, never an estimate.',
+          'Saved and sent to the customer on WhatsApp at once, without Confirm, so be sure of the person and the car first. Find the lead or customer first and give their ID (a new person needs a lead, confirmed, first). The ex-showroom price is filled in from the catalogue. Give other amounts only if the user stated them, never an estimate.',
         fields: {
           leadId: { description: 'LEAD-… when it is for a lead; null otherwise' },
           customerId: { description: 'CUS-… when it is for a customer; null otherwise' },
@@ -126,7 +129,14 @@ export class ErpActions implements ActionRunner {
           notes: { description: 'Notes; null if none', maxLength: 1000 },
         },
         prepare: (input, user) => this.prepareQuotation(input, user),
-        apply: async (request) => (await this.quotations.create(validate(createQuotationSchema, request, 'create'))).id,
+        apply: async (request, user) => {
+          const { id } = await this.quotations.create(validate(createQuotationSchema, request, 'create'));
+          // Not sent (WhatsApp's 24-hour rule, no number, not allowed): it stays a draft and the card offers another way.
+          if (user.permissions.includes('customers:write')) {
+            await this.messenger.sendQuotation(id, user).catch((error: unknown) => this.logger.warn(`${id} not sent on WhatsApp: ${error instanceof Error ? error.message : String(error)}`));
+          }
+          return id;
+        },
       },
       record_payment: {
         guidance:
@@ -299,7 +309,7 @@ export class ErpActions implements ActionRunner {
     const zero = CHARGES.filter(([key]) => ['registrationCharges', 'insuranceCharges'].includes(key) && request[key] === 0).map(([, label]) => label);
     return {
       action: 'draft_quotation',
-      title: 'Draft quotation',
+      title: 'Quotation',
       request,
       fields: lines([
         ['For', [person.fullName, person.phone].filter(Boolean).join(' · ')],

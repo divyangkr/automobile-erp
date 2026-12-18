@@ -8,8 +8,8 @@ export default async function QuotationPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ created?: string }>;
+  searchParams: Promise<{ created?: string; send?: string }>;
 }) {
-  const [{ id }, { created }] = await Promise.all([params, searchParams]);
-  return <QuotationDetail key={id} id={decodeURIComponent(id)} created={created === '1'} />;
+  const [{ id }, { created, send }] = await Promise.all([params, searchParams]);
+  return <QuotationDetail key={id} id={decodeURIComponent(id)} created={created === '1'} unsent={send === '1'} />;
 }

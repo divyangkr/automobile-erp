@@ -15,6 +15,7 @@ import { ValidationException } from '../../../common/validation/validation.excep
 import { AgentRegistry } from '../agent.registry';
 import type { AiConfig } from '../ai.config';
 import { AiOrchestrator, type OnProgress } from '../ai.orchestrator';
+import { AUTOMATIC_ACTIONS } from '../tools/action-runner';
 import { MAX_MESSAGE_LENGTH } from '../ai.schema';
 import { CHANNEL_CALLERS, CHANNEL_IDLE_MS, CHANNEL_NOTES, CHANNEL_TIER, type CustomerChannel } from './conversation.channels';
 import { ConversationContacts, type ContactLinks } from './conversation.contacts';
@@ -58,7 +59,8 @@ export interface ContactMessageResult {
  *   conversations. Memory lasts only as long as the conversation.
  * - A conversation expires after the idle time and ends at the message limit or when the user ends it.
  * - A message and its answer are stored together once the answer arrives; if the provider fails, nothing is stored.
- * - A change an agent prepares waits on its message until the user confirms or cancels it (decide()).
+ * - A change an agent prepares waits on its message until the user confirms or cancels it (decide()), except
+ *   AUTOMATIC_ACTIONS, made at once.
  * - API keys, tokens and passwords are removed from messages before they are stored or sent.
  */
 @Injectable()
@@ -110,7 +112,7 @@ export class ConversationService {
       messages,
     });
     const saved = await this.store.create(conversation);
-    return { conversation: this.summary(saved), reply: saved.messages.at(-1), routing };
+    return { conversation: this.summary(saved), reply: await this.applyAutomatic(saved, user), routing };
   }
 
   /** The user's conversations, most recent first, without their messages. */
@@ -149,9 +151,21 @@ export class ConversationService {
         });
       });
       if (!saved) throw notFound(id);
-      return { conversation: this.summary(saved), reply: saved.messages.at(-1), historyTrimmed: trimmed };
+      return { conversation: this.summary(saved), reply: await this.applyAutomatic(saved, user), historyTrimmed: trimmed };
     } finally {
       this.busy.delete(id);
+    }
+  }
+
+  /** The latest answer, with its change made when it needs no confirmation. If that fails the card stays open to confirm. */
+  private async applyAutomatic(conversation: Conversation, user: AuthUser): Promise<ConversationMessage | undefined> {
+    const reply = conversation.messages.at(-1);
+    if (!reply?.proposal || !AUTOMATIC_ACTIONS.includes(reply.proposal.action)) return reply;
+    try {
+      return await this.decide(conversation.id, reply.id, true, user);
+    } catch (error) {
+      this.logger.warn(`conversation=${conversation.id} ${reply.proposal.action} not made: ${error instanceof Error ? error.message : String(error)}`);
+      return reply;
     }
   }
 

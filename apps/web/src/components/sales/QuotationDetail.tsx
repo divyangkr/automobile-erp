@@ -23,6 +23,7 @@ import { useApiQuery } from '@/lib/hooks/useApiQuery';
 import { FUEL_TYPE } from '@/lib/inventory/labels';
 import { PAYMENT_MODE, SALES_PAYMENT_MODES, labelOptions } from '@/lib/sales/labels';
 import { QuotationForm } from './QuotationForm';
+import { SendQuotation } from './SendQuotation';
 import { PriceTable, QuotationStatusBadge, addDays, availabilityText, catalogueKey, findCatalogueItem, rupees, useCatalogue } from './shared';
 import records from '@/components/ui/Records.module.css';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
@@ -38,7 +39,7 @@ interface Notice {
 }
 
 /** One quotation: details, price, edit, status changes, and conversion into a booking. */
-export function QuotationDetail({ id, created = false }: { id: string; created?: boolean }) {
+export function QuotationDetail({ id, created = false, unsent = false }: { id: string; created?: boolean; unsent?: boolean }) {
   const confirm = useConfirm();
   const { can } = useAuth();
   const router = useRouter();
@@ -49,6 +50,9 @@ export function QuotationDetail({ id, created = false }: { id: string; created?:
   const [notice, setNotice] = useState<Notice | undefined>(created ? { tone: 'success', text: 'Quotation created.' } : undefined);
   const [busy, setBusy] = useState(false);
   const canWrite = can('bookings:write');
+  const canSend = canWrite && can('customers:write');
+  /** Opened when a new one could not be sent by itself, and from "Send to customer". */
+  const [sending, setSending] = useState(unsent);
 
   const changeStatus = async (q: QuotationView, status: QuotationStatusRequest['status'], ask?: string) => {
     if (ask && !(await confirm({ title: ask, confirmLabel: 'Mark rejected', tone: 'danger' }))) return;
@@ -145,10 +149,15 @@ export function QuotationDetail({ id, created = false }: { id: string; created?:
                     {canWrite && <Button onClick={() => setConverting(true)}>Create booking</Button>}
                   </NextStep>
                 ) : canWrite && q.status === 'draft' ? (
-                  <NextStep title="Send it to the customer" detail="Then mark it sent here">
-                    <Button onClick={() => void changeStatus(q, 'sent')} disabled={busy}>
+                  <NextStep title="Send it to the customer" detail={canSend ? 'On WhatsApp, or mark it sent if you sent it another way' : 'Then mark it sent here'}>
+                    <Button variant={canSend ? 'secondary' : 'primary'} onClick={() => void changeStatus(q, 'sent')} disabled={busy}>
                       Mark sent
                     </Button>
+                    {canSend && (
+                      <Button onClick={() => setSending(true)} disabled={busy}>
+                        Send to customer
+                      </Button>
+                    )}
                   </NextStep>
                 ) : canWrite && q.status === 'sent' ? (
                   <NextStep title="Get the customer's answer" detail={`Valid until ${formatDate(q.validUntil)}`}>
@@ -169,6 +178,19 @@ export function QuotationDetail({ id, created = false }: { id: string; created?:
                 {q.status !== 'rejected' && q.status !== 'expired' && <QuotationJourney quotation={q} />}
 
                 {notice && <Alert tone={notice.tone}>{notice.text}</Alert>}
+                {sending && canSend && q.status === 'draft' && (
+                  <Modal title="Send to the customer?" description={`${q.id} · ${q.model} ${q.variant}`} onClose={() => setSending(false)}>
+                    <SendQuotation
+                      quotationId={q.id}
+                      onClose={() => setSending(false)}
+                      onSent={(text) => {
+                        setSending(false);
+                        setNotice({ tone: 'success', text });
+                        reload();
+                      }}
+                    />
+                  </Modal>
+                )}
                 {converting && (
                   <Modal title={`Book quotation ${q.id}`} description={`${q.customerName} · ${q.model} ${q.variant}`} onClose={() => setConverting(false)}>
                     <ConvertForm
@@ -188,9 +210,10 @@ export function QuotationDetail({ id, created = false }: { id: string; created?:
                         quotation={q}
                         executives={executives}
                         onCancel={() => setEditing(false)}
-                        onSaved={() => {
+                        onSaved={(saved, notSent) => {
                           setEditing(false);
-                          setNotice({ tone: 'success', text: 'Quotation saved.' });
+                          setSending(notSent);
+                          setNotice({ tone: 'success', text: saved.status === 'sent' && q.status === 'draft' ? 'Quotation saved and sent.' : 'Quotation saved.' });
                           reload();
                         }}
                       />

@@ -176,10 +176,13 @@ describe('AI-9 changes the user confirms', () => {
     }
   });
 
-  it('drafts a quotation with the catalogue price and the stated amounts', async () => {
+  it('makes a quotation at once, without confirmation, with the catalogue price and the stated amounts', async () => {
     const { id, message } = await prepare('draft_quotation', { customerId: 'CUS-0001', car: 'sedan vx', colour: 'midnight black', registrationCharges: 126000, discount: 20000 });
     assert.deepEqual(message.proposal!.warnings, ['Not included: Insurance.']);
-    const saved = await service.decide(id, message.id, true, sales);
+    assert.equal(message.proposal!.status, 'confirmed');
+    const saved = await service.decide(id, message.id, true, sales); // confirming again changes nothing
+    assert.equal(saved.proposal!.recordId, message.proposal!.recordId);
+    // Nobody to message here, so it stays a draft.
     const quotation = await app.get(QuotationsService, { strict: false }).get(saved.proposal!.recordId!);
     assert.deepEqual([quotation.status, quotation.colour, quotation.totalAmount], ['draft', 'Midnight Black', quotation.exShowroomPrice + 126000 - 20000]);
   });

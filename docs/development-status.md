@@ -1041,6 +1041,15 @@ deliveries. Details in `docs/architecture.md`, "Employees".
 - **Data:** `registrations.json` (`REG`). Permissions reuse `bookings:*`.
 - **Tests:** `registrations.spec.ts`, API end-to-end, integrity checks, `e2e/10-registrations.spec.ts`, smoke pages.
 
+### Quotations go to the customer automatically (18 December 2026)
+
+- **Save and send** in Sales, and a quotation made by the assistant (no Confirm), go out on WhatsApp at once and are marked
+  sent. **Save draft** still keeps one back; "Send to customer" sends it later.
+- When the 24-hour rule blocks it, it stays a draft and a prompt opens the user's own WhatsApp with the message typed in,
+  then "I sent it".
+- The chat's example questions are grouped under headings that open one at a time.
+- `GET /api/whatsapp/quotations/:id`, `POST …/send` (`whatsapp.quotations.ts`). Test added (`whatsapp.spec`), not run.
+
 ### WhatsApp: automatic quotations and follow-ups; staff can send through the AI (18 December 2026)
 
 - A customer who asks for a quotation gets one at once at the catalogue price, saved as sent (`send_quotation`). Discounts

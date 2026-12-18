@@ -1159,6 +1159,9 @@ WhatsApp conversations (AI-4) have no ERP user and cannot be reached through the
   last four digits (staff edit it on the lead), the first message in the notes, and a WhatsApp follow-up due today for
   the same executive. A
   failure is logged and the message is still answered. Existing customers get no automatic lead.
+- **Quotations sent by staff:** `GET /whatsapp/quotations/:id` (message and any reason it is blocked) and `POST …/send`
+  (`bookings:write` and `customers:write`): fixed wording from the saved figures, no AI; a draft becomes sent. The Sales form
+  and the assistant send without asking; `draft_quotation` is the one action in `AUTOMATIC_ACTIONS`, made without Confirm.
 - **Automatic quotations:** `send_quotation` (`customer-lookups.ts`) is the only thing the agent may save for a customer without
   staff: for the writer's own number, at the catalogue price (the model gives a car and colour, never an amount), valid 15
   days, status sent. The same one asked for again that day is reused.

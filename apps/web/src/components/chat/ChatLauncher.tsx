@@ -26,7 +26,8 @@ interface UseCase {
   /** What that assistant requires; the API checks again. */
   permissions: Permission[];
   intro: string;
-  suggestions: string[];
+  /** Example questions, grouped under headings that open one at a time. */
+  suggestions: { group: string; questions: string[] }[];
 }
 
 const USE_CASES: UseCase[] = [
@@ -36,7 +37,11 @@ const USE_CASES: UseCase[] = [
     agentId: 'sales',
     permissions: ['leads:read', 'bookings:read'],
     intro: 'Customers, leads, bookings, stock and RTO.',
-    suggestions: ['Add a new lead', 'Draft a quotation', 'Which bookings are waiting for a car?', 'Which sedans are in stock?', 'Which registrations are missing documents?'],
+    suggestions: [
+      { group: 'Leads and quotations', questions: ['Add a new lead', 'Send a quotation', 'Follow up with a customer on WhatsApp'] },
+      { group: 'Bookings and stock', questions: ['Which bookings are waiting for a car?', 'Which sedans are in stock?'] },
+      { group: 'Registration', questions: ['Which registrations are missing documents?'] },
+    ],
   },
   {
     key: 'finance',
@@ -44,7 +49,10 @@ const USE_CASES: UseCase[] = [
     agentId: 'finance',
     permissions: ['invoices:read'],
     intro: 'Invoices, collections, expenses and GST.',
-    suggestions: ['Which invoices still have a balance?', 'How much did we collect this month?', 'What did we spend this month?'],
+    suggestions: [
+      { group: 'Money in', questions: ['Which invoices still have a balance?', 'How much did we collect this month?'] },
+      { group: 'Money out', questions: ['What did we spend this month?'] },
+    ],
   },
   {
     key: 'admin',
@@ -52,7 +60,10 @@ const USE_CASES: UseCase[] = [
     agentId: 'management',
     permissions: ['users:read', 'employees:read'],
     intro: 'Sales, money, stock and staff, across the dealership.',
-    suggestions: ['How are we doing this month?', 'Who has delivered the most cars this month?', 'Who is on leave today?'],
+    suggestions: [
+      { group: 'Performance', questions: ['How are we doing this month?', 'Who has delivered the most cars this month?'] },
+      { group: 'Team', questions: ['Who is on leave today?'] },
+    ],
   },
 ];
 
@@ -320,12 +331,18 @@ function Chat({ inBar }: { inBar: boolean }) {
               <div className={styles.empty}>
                 <p className={styles.emptyTitle}>{useCase.label} assistant</p>
                 <p className={styles.emptyText}>{useCase.intro}</p>
-                <TodayTasks tab={useCase.key} onAsk={(prompt) => void send(prompt)} />
                 <div className={styles.suggestions}>
-                  {useCase.suggestions.map((s) => (
-                    <button key={s} type="button" className={styles.suggestion} onClick={() => void send(s)}>
-                      {s}
-                    </button>
+                  <TodayTasks tab={useCase.key} onAsk={(prompt) => void send(prompt)} />
+                  {useCase.suggestions.map(({ group, questions }) => (
+                    // The shared name lets only one be open at a time.
+                    <details key={`${useCase.key}-${group}`} name="chat-suggestions" className={styles.suggestionGroup}>
+                      <summary>{group}</summary>
+                      {questions.map((s) => (
+                        <button key={s} type="button" onClick={() => void send(s)}>
+                          {s}
+                        </button>
+                      ))}
+                    </details>
                   ))}
                 </div>
               </div>

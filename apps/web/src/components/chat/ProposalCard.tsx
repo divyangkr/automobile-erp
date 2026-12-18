@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import type { AiProposal, ConversationMessage } from '@erp/shared-types';
+import { SendQuotation } from '@/components/sales/SendQuotation';
 import { Button } from '@/components/ui/Button';
 import { decideProposal } from '@/lib/api/ai';
 import { errorMessage } from '@/lib/api/client';
+import { useAuth } from '@/lib/auth/AuthProvider';
 import styles from './ChatLauncher.module.css';
 
 /** Where the saved record opens, from its ID. */
@@ -33,10 +35,14 @@ interface ProposalCardProps {
   onOpen: () => void;
 }
 
-/** A change the assistant prepared. Only Confirm saves it. */
+/** A change the assistant prepared. Only Confirm saves it, except a quotation, which is already saved and sent. */
 export function ProposalCard({ conversationId, messageId, proposal, enabled, onDecided, onOpen }: ProposalCardProps) {
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string>();
+  const { can } = useAuth();
+  /** Under a saved quotation: whether it was sent, and another way to send it if not. */
+  const [showSend, setShowSend] = useState(true);
+  const [sentText, setSentText] = useState<string>();
 
   const decide = async (confirm: boolean) => {
     setWorking(true);
@@ -94,6 +100,23 @@ export function ProposalCard({ conversationId, messageId, proposal, enabled, onD
           <span className={styles.notSaved}>{proposal.status === 'cancelled' ? 'Cancelled. Nothing was saved.' : 'Replaced by a later one.'}</span>
         )}
       </div>
+      {showSend && proposal.action === 'draft_quotation' && proposal.recordId && can('bookings:write') && can('customers:write') && (
+        <div className={styles.cardSend}>
+          <SendQuotation
+            quotationId={proposal.recordId}
+            onClose={() => setShowSend(false)}
+            onSent={(text) => {
+              setShowSend(false);
+              setSentText(text);
+            }}
+          />
+        </div>
+      )}
+      {sentText && (
+        <p className={styles.cardSend} role="status">
+          {sentText}
+        </p>
+      )}
     </section>
   );
 }

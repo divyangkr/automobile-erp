@@ -3,6 +3,8 @@ import type {
   ApiListResponse,
   ApiResponse,
   AuthUser,
+  QuotationForWhatsApp,
+  QuotationView,
   WhatsAppConversationDetail,
   WhatsAppConversationSummary,
   WhatsAppReplyRequest,
@@ -15,6 +17,7 @@ import { list, ok } from '../../common/http/responses';
 import { ValidationPipe } from '../../common/validation/validation.pipe';
 import { ConversationIdPipe } from '../ai/conversations/conversation.controller';
 import { whatsappReplySchema, whatsappTemplateSchema } from './whatsapp.schema';
+import { WhatsAppQuotations } from './whatsapp.quotations';
 import { WhatsAppService } from './whatsapp.service';
 
 /** An empty TwiML answer: "received, nothing to say now". Replies go out through the REST API. */
@@ -55,7 +58,25 @@ export class WhatsAppWebhookController {
 @Controller('whatsapp')
 @SkipWriteLock()
 export class WhatsAppController {
-  constructor(private readonly whatsapp: WhatsAppService) {}
+  constructor(
+    private readonly whatsapp: WhatsAppService,
+    private readonly quotations: WhatsAppQuotations,
+  ) {}
+
+  /** The message a quotation would be sent as, and whether it can be sent now. */
+  @Get('quotations/:id')
+  @RequirePermissions('bookings:write', 'customers:write')
+  async quotation(@Param('id') id: string): Promise<ApiResponse<QuotationForWhatsApp>> {
+    return ok(await this.quotations.preview(id));
+  }
+
+  /** Sends it and marks a draft sent. 409 when WhatsApp does not allow a message now. */
+  @Post('quotations/:id/send')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions('bookings:write', 'customers:write')
+  async sendQuotation(@Param('id') id: string, @CurrentUser() user: AuthUser): Promise<ApiResponse<QuotationView>> {
+    return ok(await this.quotations.send(id, user));
+  }
 
   @Get('status')
   @RequirePermissions('ai:write')
