@@ -1129,6 +1129,12 @@ WhatsApp conversations (AI-4) have no ERP user and cannot be reached through the
   open 24 hours after the customer's last message, the WhatsApp customer-service window). The agent is routed among
   those the WhatsApp channel may use: Sales Assistant and Customer Engagement (by permissions `customers:read`,
   `leads:read`, `bookings:read`). It is told it is writing to a customer on WhatsApp, and is given record IDs only.
+- **Customer lookups** (`ai/tools/customer-lookups.ts`), the only tools on WhatsApp (never the staff lookups or actions):
+  `car_catalogue` (models, variants, body type, fuel, gearbox, colours, engine, mileage, seats, indicative ex-showroom
+  price, in stock yes/no; no counts or costs) and `my_records` (the writer's name, open enquiry, upcoming test drives,
+  bookings with status, expected delivery, paid and balance, and registration stage and number). `my_records` has no
+  input: the orchestrator binds it to the conversation's number, so no message can reach another person's records.
+  Discounts, exchange, finance and on-road prices go to staff as a follow-up.
 - An Indian number that is neither a customer's nor on an open lead becomes a **lead** first (`whatsapp.leads.ts`, through
   `LeadsService`): source `whatsapp`, given to the active sales executive with the fewest open leads (ties by name;
   unassigned when there is none), the WhatsApp profile name or the placeholder "WhatsApp enquiry" and the
@@ -1155,7 +1161,7 @@ are not offered on screen yet.
 `cloudflared` and lets only the two webhook addresses through. The address changes each time: set it in
 `TWILIO_WEBHOOK_URL` and in the Twilio sandbox settings.
 
-**Assumptions:** the agents have no ERP data yet, so they offer a follow-up instead of quoting prices or stock.
+**Assumptions:** the WhatsApp number is taken as the customer's identity (WhatsApp verifies it); there is no further check.
 
 ## Payment reminders and stock to bookings (18 December 2026)
 

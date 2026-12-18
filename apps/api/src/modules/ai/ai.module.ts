@@ -20,6 +20,7 @@ import { SalesModule } from '../sales/sales.module';
 import { ACTION_RUNNER } from './tools/action-runner';
 import { ErpActions } from './tools/erp-actions';
 import { ErpLookups } from './tools/erp-lookups';
+import { CustomerLookups } from './tools/customer-lookups';
 import { TOOL_RUNNER } from './tools/tool-runner';
 import { ClaudeProvider } from './providers/claude.provider';
 import { OpenAiProvider } from './providers/openai.provider';
@@ -49,6 +50,7 @@ import { OpenAiProvider } from './providers/openai.provider';
     AgentRegistry,
     { provide: TOOL_RUNNER, useClass: ErpLookups },
     { provide: ACTION_RUNNER, useClass: ErpActions },
+    CustomerLookups,
     AiOrchestrator,
     { provide: CONVERSATION_STORE, useClass: JsonConversationStore },
     { provide: CONVERSATION_SETTINGS, inject: [aiConfig.KEY], useFactory: (config: ConfigType<typeof aiConfig>) => config },

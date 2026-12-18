@@ -16,6 +16,7 @@ import { AiOrchestrator, LOOKUP_LIMITS } from '../src/modules/ai/ai.orchestrator
 import type { AiProvider, AiRequest, AiResult, AiToolCall } from '../src/modules/ai/providers/ai-provider';
 import { ClaudeProvider } from '../src/modules/ai/providers/claude.provider';
 import { OpenAiProvider } from '../src/modules/ai/providers/openai.provider';
+import { CustomerLookups } from '../src/modules/ai/tools/customer-lookups';
 import { matching, MAX_ROWS } from '../src/modules/ai/tools/erp-lookups';
 import { TOOL_CATALOGUE } from '../src/modules/ai/tools/tool-catalogue';
 import { TOOL_RUNNER, type ToolRunner } from '../src/modules/ai/tools/tool-runner';
@@ -177,6 +178,29 @@ describe('AI-6 lookups', () => {
       const text = (s: string) => [s];
       assert.deepEqual(matching(['Anil Mehta Sedan', 'Anil Rao Sedan'], 'sedan mehta', text), ['Anil Mehta Sedan']);
       assert.equal(matching(['a', 'b'], undefined, text).length, 2);
+    });
+  });
+
+  describe('customer lookups (WhatsApp)', () => {
+    it('shows the catalogue by body type, without stock counts or costs', async () => {
+      const lookups = app.get(CustomerLookups, { strict: false });
+      const result = (await lookups.run('car_catalogue', { search: null, bodyType: 'suv' }, '+919999999999')) as { total: number; cars: Record<string, unknown>[] };
+      assert.ok(result.total > 0);
+      for (const car of result.cars) {
+        assert.equal(car.bodyType, 'suv');
+        assert.equal(typeof car.inStockNow, 'boolean');
+        assert.ok(!('inStock' in car) && !('purchasePrice' in car));
+      }
+    });
+
+    it("gives only the writer's own records, found by the conversation's number", async () => {
+      const lookups = app.get(CustomerLookups, { strict: false });
+      const mine = JSON.stringify(await lookups.run('my_records', {}, '+919876501001'));
+      assert.ok(mine.includes('BK/26-27/0013') && mine.includes('Anil Mehta'));
+      assert.ok(!mine.includes('BK/26-27/0001"'), "another customer's booking");
+      assert.deepEqual(await lookups.run('my_records', {}, '+919000000000'), { found: false, note: 'No records for this WhatsApp number.' });
+      // The tool takes no number: the model cannot choose whose records to read.
+      assert.deepEqual(lookups.specs().find((s) => s.name === 'my_records')?.parameters.properties, {});
     });
   });
 

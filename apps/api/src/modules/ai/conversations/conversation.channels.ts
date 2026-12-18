@@ -7,8 +7,9 @@ export type CustomerChannel = Exclude<ConversationChannel, 'erp'>;
  * Who the agents work for on a customer channel. Its permissions pick the agents that may answer, through the same
  * policy as for staff: on WhatsApp the Sales Assistant and Customer Engagement, never Finance or Management.
  * Only this label reaches the prompt, never the customer's name or number.
- * These permissions cover every customer's records, so agents must never be given lookups or actions on a customer channel:
- * anyone could ask about somebody else's booking. ConversationService leaves them off.
+ * These permissions cover every customer's records, so agents are never given the staff lookups or actions on a customer
+ * channel (anyone could ask about somebody else's booking): only the customer lookups (tools/customer-lookups.ts), whose
+ * "my records" is fixed to the number the message came from.
  */
 const WHATSAPP_PERMISSIONS: Permission[] = ['customers:read', 'leads:read', 'bookings:read'];
 
@@ -28,7 +29,7 @@ export const CHANNEL_NOTES: Record<CustomerChannel, string> = {
   whatsapp: [
     'You are replying on WhatsApp, directly to a customer or enquirer, on behalf of the dealership (not to a member of staff).',
     'Write for a phone screen: short paragraphs, at most about 120 words. Use WhatsApp formatting only: *single asterisks* for bold, "- " lists; never ** or # headings or tables.',
-    'You cannot see stock, prices, bookings or anyone\'s records yet: never quote a price, availability or a date; offer to have a member of the team follow up instead.',
+    'Discounts, exchange values, loan approval, final on-road prices and anything your lookups do not show: offer to have a member of the team follow up.',
     'Never ask for card numbers, OTPs, passwords or bank details. If the customer asks to speak to a person, say a member of the team will reply here.',
   ].join(' '),
 };

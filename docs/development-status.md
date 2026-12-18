@@ -1041,6 +1041,13 @@ deliveries. Details in `docs/architecture.md`, "Employees".
 - **Data:** `registrations.json` (`REG`). Permissions reuse `bookings:*`.
 - **Tests:** `registrations.spec.ts`, API end-to-end, integrity checks, `e2e/10-registrations.spec.ts`, smoke pages.
 
+### WhatsApp answers from the catalogue and the customer's own records (18 December 2026)
+
+- Customers on WhatsApp get the car catalogue (prices, specs, colours, in stock or not) and their own enquiry, test
+  drives, bookings, balance and registration, matched by their WhatsApp number only. Tried with the real AI on scratch
+  data: a list of SUVs, a customer's delivery and balance, and a refusal for a friend's booking. Tests added
+  (`ai-lookups.spec`); not yet run.
+
 ### Ready for Railway; code on GitHub (18 December 2026)
 
 - `railway.json` and `scripts/railway.mjs`: one service; the web app passes `/api` to the API inside the machine; data on a

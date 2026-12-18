@@ -234,9 +234,9 @@ export class ConversationService {
     let reply: Awaited<ReturnType<AiOrchestrator['converse']>> | undefined;
     if (!handover) {
       const { turns, trimmed } = buildTurns(conversation.messages, text);
-      const notes = [CHANNEL_NOTES[channel], ...this.linkNotes(conversation, false), ...(trimmed ? [TRIMMED_NOTE] : [])];
+      const notes = [CHANNEL_NOTES[channel], ...this.linkNotes(conversation, 'customer'), ...(trimmed ? [TRIMMED_NOTE] : [])];
       try {
-        reply = await this.orchestrator.converse(conversation.agentId, turns, caller, notes, { tier: CHANNEL_TIER[channel], lookups: false });
+        reply = await this.orchestrator.converse(conversation.agentId, turns, caller, notes, { tier: CHANNEL_TIER[channel], customerContact: contact });
       } catch (error) {
         if (!(error instanceof HttpException)) throw error;
         this.logger.warn(`conversation=${conversation.id} channel=${channel}: the agent could not answer (${error.getStatus()}); handed over to staff`);
@@ -353,9 +353,10 @@ export class ConversationService {
   }
 
   /** Tells the agent which CRM records the conversation is about, by ID only (no personal details). */
-  private linkNotes(links: ContactLinks, lookups: boolean): string[] {
+  private linkNotes(links: ContactLinks, lookups: boolean | 'customer'): string[] {
     const ids = [links.customerId && `customer ${links.customerId}`, links.leadId && `lead ${links.leadId}`].filter(Boolean);
-    const access = lookups ? 'If you have a lookup for it, search by that ID when you need details.' : 'You cannot see their details.';
+    const access =
+      lookups === 'customer' ? 'For their details use my_records, if you have it.' : lookups ? 'If you have a lookup for it, search by that ID when you need details.' : 'You cannot see their details.';
     return ids.length > 0 ? [`This conversation is about ${ids.join(' and ')} in the CRM. ${access}`] : [];
   }
 
