@@ -1041,6 +1041,35 @@ deliveries. Details in `docs/architecture.md`, "Employees".
 - **Data:** `registrations.json` (`REG`). Permissions reuse `bookings:*`.
 - **Tests:** `registrations.spec.ts`, API end-to-end, integrity checks, `e2e/10-registrations.spec.ts`, smoke pages.
 
+### Records can be kept in PostgreSQL (26 December 2026)
+
+- With `DATABASE_URL` set, records are kept in PostgreSQL instead of JSON files; without it nothing changes. On first
+  start each table is filled from the existing files, so the data moves across by itself.
+- Each request that changes data is all-or-nothing: an unexpected failure half-way keeps none of its changes (with
+  PostgreSQL or files).
+- PostgreSQL enforces key rules itself (one active booking per car, one active invoice per booking, unique numbers,
+  VINs, phones, emails), even if two requests arrive together.
+- New package: `pg` (with `@types/pg` for development). Backups: Railway's scheduled database backups
+  (`docs/deployment.md`).
+- Not yet: the "someone else changed this" check on edits (step 7), and columns per field.
+- Typecheck passes; the app was tried on JSON files. PostgreSQL itself is untested here (none installed); its tests
+  run when `TEST_DATABASE_URL` is set. Tests written (`data-store.spec.ts`), not run.
+
+### The founder trains the WhatsApp assistant (26 December 2026)
+
+- **CRM → Founder's notes** (administrators): the founder writes notes in their own words. One "Always read" note (how
+  they talk to buyers) goes into every reply; advice and example notes are picked by meaning for what the customer said
+  lately (best 5 that match well enough). The assistant puts the advice in its own words.
+- **Try a question** shows which notes a customer's message would bring in, with how well each matches.
+- **WhatsApp inbox:** each AI reply lists the notes it used; "I'd say it like this" saves the founder's version as an
+  example note, used the next time someone asks something similar.
+- Starting notes are the earlier consultation playbook, split into nine notes (`founder-notes.json`).
+- Someone writing for the first time, or after 24 hours of silence, gets a fixed welcome above the reply.
+- Search uses OpenAI embeddings (`text-embedding-3-small`, the existing `openai` package). Without them (Claude, no
+  key, an error) notes are read in order up to a limit; a failure never stops a reply.
+- Typecheck passes; tried with the real AI and a fake sender on scratch data, and in the browser at desktop and 375 px.
+  Tests written (`founder-notes.spec.ts`, `e2e/12-founder-notes.spec.ts`, smoke page), not run.
+
 ### Quotations go to the customer automatically (18 December 2026)
 
 - **Save and send** in Sales, and a quotation made by the assistant (no Confirm), go out on WhatsApp at once and are marked

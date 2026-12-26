@@ -216,6 +216,8 @@ export interface ConversationMessage {
   usage?: { inputTokens: number; outputTokens: number };
   /** Assistant messages: a change prepared for the user to confirm or cancel. */
   proposal?: AiProposal;
+  /** Customer channels: the founder's notes the agent read before this reply. */
+  notesUsed?: NoteUsed[];
 }
 
 /** A conversation with one agent. Stored in ai-conversations.json; IDs are random ("CNV-" + UUID). */
@@ -283,4 +285,61 @@ export type ConversationStreamEvent = AnswerProgress | { type: 'done'; data: Con
 
 export interface ConversationDetail extends ConversationSummary {
   messages: ConversationMessage[];
+}
+
+// ---------------------------------------------------------------- founder's notes
+
+/** core: always read (how the founder thinks and talks). advice: picked by meaning. example: how the founder answered a customer. */
+export type FounderNoteKind = 'core' | 'advice' | 'example';
+
+/** Something the founder taught the assistant. Stored in founder-notes.json ("FN-"). */
+export interface FounderNote extends BaseRecord {
+  kind: FounderNoteKind;
+  title: string;
+  /** The advice, or for an example the founder's answer. */
+  text: string;
+  /** Examples: what the customer said. */
+  question?: string;
+  /** Examples made from a WhatsApp chat. */
+  conversationId?: string;
+}
+
+export interface CreateFounderNoteRequest {
+  kind: FounderNoteKind;
+  title: string;
+  text: string;
+  question?: string;
+  conversationId?: string;
+}
+
+export interface UpdateFounderNoteRequest {
+  title?: string;
+  text?: string;
+  question?: string;
+}
+
+export interface FounderNoteSearch {
+  text: string;
+}
+
+/** A note named by its ID and title. */
+export interface NoteUsed {
+  id: string;
+  title: string;
+}
+
+/** How well a note matches a question; `picked` when it would go to the assistant. */
+export interface FounderNoteMatch {
+  note: NoteUsed;
+  kind: FounderNoteKind;
+  score: number;
+  picked: boolean;
+}
+
+export interface FounderNoteSearchResult {
+  /** False when notes cannot be searched (no embeddings): then they go in order, as many as fit. */
+  searched: boolean;
+  matches: FounderNoteMatch[];
+  /** Always read. */
+  core: NoteUsed[];
 }

@@ -131,7 +131,9 @@ agreed with the user). Validation, tokens, passwords and security headers use No
 | --- | --- | --- |
 | `Repository<T>` | `common/data/repository.ts` | The contract services depend on: `findAll`, `findById`, `create`, `update`, `delete`. All async. |
 | `JsonRepository<T>` | `common/data/json-repository.ts` | Implements the contract on one JSON file. Assigns ids (`CUS-0007`), `createdAt` and `updatedAt`. |
-| `JsonFileStore` | `common/data/json-file-store.ts` | File access: seeding, in-memory cache, one change at a time per collection, atomic writes. |
+| `JsonFileStore` | `common/data/json-file-store.ts` | File access: seeding, in-memory cache, one change at a time per collection, atomic writes. With `DATABASE_URL` set it hands every read and change to `PostgresStore`. `transaction()` makes a request all-or-nothing in both modes. |
+| `PostgresStore` | `common/data/postgres-store.ts` | PostgreSQL (`pg`, a pool of `DATABASE_POOL_SIZE` connections, default 10): one table per collection (`id`, `seq`, `data jsonb`), created on first use and filled from the runtime JSON file, else the seed file. A change locks its collection until the transaction ends and writes only the records that differ. |
+| `UNIQUE_RULES` | `common/data/postgres-rules.ts` | Unique indexes PostgreSQL enforces: one active booking per car, one active invoice per booking, one registration per booking, unique booking, invoice, order, application and registration numbers, VINs, engine numbers, customer phones and user emails. Broken: 409 on the field. |
 | `WriteLockInterceptor` | `common/data/write-lock.interceptor.ts` | Global (registered by `DataModule`): requests that change data (anything but GET, HEAD, OPTIONS) run one at a time across the app; reads are not delayed. |
 | Entity repositories | `modules/<module>/<entity>.repository.ts` | One class per entity, e.g. `CustomersRepository`, naming the file and id prefix. |
 | `CrudService<T>` | `common/data/crud.service.ts` | Standard service behaviour (404s, reference checks) that entity services extend. |
@@ -147,15 +149,19 @@ How the files are used:
 - **Business rules that check one collection and write another** (a vehicle on one booking, one invoice per
   booking, payments within the balance) are protected by `WriteLockInterceptor`: two such requests arriving together
   run one after the other, so both cannot pass the check (Phase 6A fix; before, two simultaneous requests could raise
-  two invoices for one booking). There are no transactions: a request that fails half-way is not rolled back.
-  PostgreSQL transactions would replace the lock (not built).
+  two invoices for one booking).
+- **All-or-nothing requests:** each request in that queue runs as one transaction (`JsonFileStore.transaction`). If it
+  fails unexpectedly (a 5xx, a crash, a database error) none of its changes are kept: with PostgreSQL the transaction
+  rolls back; with files the collections it changed are written back as they were. Expected refusals (4xx) keep what was
+  written, as before (a failed sign-in is still counted). Routes outside the queue (AI chat, WhatsApp webhooks, the
+  background follow-ups) save each change on its own.
 - Records reference each other by id. Services check that referenced records exist (for example a lead's
   `customerId`) and answer 400 with a field error if not.
 
-**Moving to PostgreSQL later.** Write a class that implements `Repository<T>` (for example `PgCustomersRepository`)
-and register it in the module in place of the JSON one:
-`{ provide: CustomersRepository, useClass: PgCustomersRepository }`. Services, controllers and the web app do not
-change.
+**PostgreSQL** (26 December 2026). With `DATABASE_URL` set, records are kept in PostgreSQL behind the same store, so
+repositories, services and the web app did not change; without it (development, tests) the JSON files are used. Records
+are stored whole as JSON for now; columns per field can come later where reports need them. Reads load a whole
+collection, as with the files, which is fine at one dealership's size. See `docs/deployment.md` for Railway.
 
 ## API conventions
 
@@ -1159,6 +1165,13 @@ WhatsApp conversations (AI-4) have no ERP user and cannot be reached through the
   last four digits (staff edit it on the lead), the first message in the notes, and a WhatsApp follow-up due today for
   the same executive. A
   failure is logged and the message is still answered. Existing customers get no automatic lead.
+- **Founder's notes** (`ai/knowledge/`): `FounderKnowledge.briefFor` gives the agent on a customer channel (answers and
+  follow-ups) the `core` notes plus the `advice`/`example` notes that best match the customer's last three messages
+  (cosine of OpenAI embeddings, at most 5, score 0.25 or more; `founder-notes.calculations.ts`). Embeddings are kept in the
+  runtime collection `founder-note-vectors` and remade when a note's text changes. Providers without `embed` (Claude) or
+  any failure: notes in order up to 8,000 characters, or none; the reply always goes ahead. The reply stores `notesUsed`.
+  Routes `/ai/founder-notes`: GET, POST, PATCH `:id`, POST `search` (`ai:write`); DELETE `:id` (`ai:write` and `users:delete`). `CHANNEL_WELCOME` is put above the first answer a number
+  ever gets, and again when it writes after 24 hours of silence (no conversation active in the last day); it is fixed text, not the model's.
 - **Quotations sent by staff:** `GET /whatsapp/quotations/:id` (message and any reason it is blocked) and `POST …/send`
   (`bookings:write` and `customers:write`): fixed wording from the saved figures, no AI; a draft becomes sent. The Sales form
   and the assistant send without asking; `draft_quotation` is the one action in `AUTOMATIC_ACTIONS`, made without Confirm.

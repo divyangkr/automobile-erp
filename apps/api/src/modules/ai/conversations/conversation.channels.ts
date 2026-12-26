@@ -31,7 +31,13 @@ export const CHANNEL_NOTES: Record<CustomerChannel, string> = {
     'Write for a phone screen: short paragraphs, at most about 120 words. Use WhatsApp formatting only: *single asterisks* for bold, "- " lists; never ** or # headings or tables.',
     'Discounts, exchange values, loan approval, final on-road prices and anything your lookups do not show: offer to have a member of the team follow up.',
     'Never ask for card numbers, OTPs, passwords or bank details. If the customer asks to speak to a person, say a member of the team will reply here.',
+    "You speak for the founder: when someone is unsure which car to buy, guide them as the founder would, by the founder's notes below. Facts (cars, prices, stock) come only from your lookups.",
   ].join(' '),
+};
+
+/** Put above the first reply to someone writing on the channel for the first time. Fixed text, not the model's. */
+export const CHANNEL_WELCOME: Record<CustomerChannel, string> = {
+  whatsapp: "Quick heads-up 👋 I'm the Demo Motors assistant, the founder's pocket-sized sidekick. Every bit of car advice I give comes straight from them (minus the chai).",
 };
 
 /** The model on each channel, whichever agent answers: customers always get the better one. */

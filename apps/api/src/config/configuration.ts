@@ -10,6 +10,10 @@ export interface AppConfig {
     seedDir: string;
     /** Folder the API reads and writes at runtime. Created from the seed files on first use. */
     runtimeDir: string;
+    /** PostgreSQL connection string. When set, records are kept in PostgreSQL instead of the runtime folder. */
+    databaseUrl?: string;
+    /** Connections kept open to PostgreSQL. */
+    databasePoolSize?: number;
   };
   auth: {
     tokenSecret: string;
@@ -61,6 +65,13 @@ function parseSecret(raw: string | undefined, nodeEnv: string): string {
   return DEV_TOKEN_SECRET;
 }
 
+function parsePoolSize(raw: string | undefined): number {
+  if (!raw?.trim()) return 10;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 1 || n > 50) throw new Error(`Invalid DATABASE_POOL_SIZE "${raw}": expected 1 to 50`);
+  return n;
+}
+
 /** Reads and validates environment variables once at startup. Relative paths resolve from the API folder. */
 export function loadConfig(): AppConfig {
   const nodeEnv = process.env.NODE_ENV ?? 'development';
@@ -74,7 +85,7 @@ export function loadConfig(): AppConfig {
       .split(',')
       .map((origin) => origin.trim())
       .filter(Boolean),
-    data: { seedDir, runtimeDir },
+    data: { seedDir, runtimeDir, databaseUrl: process.env.DATABASE_URL?.trim() || undefined, databasePoolSize: parsePoolSize(process.env.DATABASE_POOL_SIZE) },
     auth: {
       tokenSecret: parseSecret(process.env.AUTH_TOKEN_SECRET, nodeEnv),
       tokenTtlSeconds: parseTtlHours(process.env.AUTH_TOKEN_TTL_HOURS),

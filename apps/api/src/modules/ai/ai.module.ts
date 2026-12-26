@@ -28,6 +28,9 @@ import { CustomerMessenger } from './tools/customer-messenger';
 import { TOOL_RUNNER } from './tools/tool-runner';
 import { ClaudeProvider } from './providers/claude.provider';
 import { OpenAiProvider } from './providers/openai.provider';
+import { FounderKnowledge } from './knowledge/founder-knowledge.service';
+import { FounderNotesController } from './knowledge/founder-notes.controller';
+import { FounderNotesRepository } from './knowledge/founder-notes.repository';
 
 /**
  * AI: a provider interface, the OpenAI (default) and Claude providers on their official SDKs, the agent registry
@@ -36,7 +39,7 @@ import { OpenAiProvider } from './providers/openai.provider';
  */
 @Module({
   imports: [ConfigModule.forFeature(aiConfig), CrmModule, SalesModule, InventoryModule, FinanceModule, RegistrationsModule, EmployeesModule, DashboardModule],
-  controllers: [AiController, ConversationController],
+  controllers: [AiController, ConversationController, FounderNotesController],
   providers: [
     {
       provide: AI_PROVIDER,
@@ -63,6 +66,8 @@ import { OpenAiProvider } from './providers/openai.provider';
     { provide: CONVERSATION_STORE, useClass: JsonConversationStore },
     { provide: CONVERSATION_SETTINGS, inject: [aiConfig.KEY], useFactory: (config: ConfigType<typeof aiConfig>) => config },
     ConversationContacts,
+    FounderNotesRepository,
+    FounderKnowledge,
     ConversationService,
   ],
   exports: [AiOrchestrator, AgentRegistry, ConversationService, FollowUpReader, CustomerMessenger],

@@ -10,6 +10,7 @@ import { JsonFileStore } from '../src/common/data/json-file-store';
 import { AgentRegistry } from '../src/modules/ai/agent.registry';
 import { ERP_AGENTS } from '../src/modules/ai/agents';
 import { AiOrchestrator } from '../src/modules/ai/ai.orchestrator';
+import { CHANNEL_WELCOME } from '../src/modules/ai/conversations/conversation.channels';
 import { ConversationContacts } from '../src/modules/ai/conversations/conversation.contacts';
 import { ConversationService } from '../src/modules/ai/conversations/conversation.service';
 import { JsonConversationStore } from '../src/modules/ai/conversations/conversation.store';
@@ -133,6 +134,9 @@ describe('Follow-ups from WhatsApp', () => {
     assert.equal(openWhatsAppFollowUp([staff, done, open], { leadId: 'LEAD-0001' })?.id, 'FUP-3');
   });
 });
+
+/** What a number writing for the first time gets back from the fake model. */
+const FIRST_ANSWER = `${CHANNEL_WELCOME.whatsapp}\n\nanswer 1`;
 
 describe('AI-4 WhatsApp', () => {
   before(() => Logger.overrideLogger(false));
@@ -335,7 +339,8 @@ describe('AI-4 WhatsApp', () => {
       assert.ok(instructions.includes('replying on WhatsApp'));
       assert.ok(instructions.includes('customer CUS-0001'));
       assert.ok(!instructions.includes('9876501001'));
-      assert.deepEqual(twilio.sent.map((m) => [m.to, m.body, m.statusCallback]), [['+919876501001', 'answer 1', `${config.webhookUrl}/status`]]);
+      assert.deepEqual(twilio.sent.map((m) => [m.to, m.body, m.statusCallback]), [['+919876501001', FIRST_ANSWER, `${config.webhookUrl}/status`]]);
+      assert.ok(instructions.includes("founder's notes"), "the founder's way of advising buyers");
 
       const [summary] = await whatsapp.list();
       assert.equal(summary.channel, 'whatsapp');
@@ -361,7 +366,7 @@ describe('AI-4 WhatsApp', () => {
       await say('+919876501001', 'What did I just say?');
       assert.deepEqual(ai.requests[2].turns, [
         { role: 'user', text: 'Hello' },
-        { role: 'assistant', text: 'answer 1' },
+        { role: 'assistant', text: FIRST_ANSWER },
         { role: 'user', text: 'What did I just say?' },
       ]);
       const list = await whatsapp.list();
@@ -375,6 +380,7 @@ describe('AI-4 WhatsApp', () => {
       clock = new Date('2026-12-13T10:00:01.000Z');
       await say('+919876501001', 'Back again');
       assert.equal(ai.requests[1].turns.length, 1);
+      assert.equal(twilio.sent.at(-1)?.body, `${CHANNEL_WELCOME.whatsapp}\n\nanswer 2`, 'back after a day of silence: the welcome again');
       const list = await whatsapp.list();
       assert.deepEqual(list.map((c) => c.status).sort(), ['active', 'expired']);
     });
@@ -403,7 +409,7 @@ describe('AI-4 WhatsApp', () => {
       await say('+919876501001', 'Can I talk to a person please?');
       await say('+919876501001', 'Anyone there?');
       assert.equal(ai.requests.length, 1);
-      assert.deepEqual(twilio.sent.map((m) => m.body), ['answer 1', NOTICES.handover]);
+      assert.deepEqual(twilio.sent.map((m) => m.body), [FIRST_ANSWER, NOTICES.handover]);
       const [conversation] = await whatsapp.list();
       assert.equal(conversation.handover?.reason, 'requested');
       assert.equal(conversation.needsReply, true);
@@ -421,7 +427,7 @@ describe('AI-4 WhatsApp', () => {
       // The agent sees the whole exchange, including the notice and the staff reply.
       assert.deepEqual(ai.requests[1].turns.map((t) => t.text), [
         'Hello',
-        'answer 1',
+        FIRST_ANSWER,
         'Can I talk to a person please?',
         NOTICES.handover,
         'Anyone there?',

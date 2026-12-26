@@ -1,8 +1,25 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { HttpException, Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import type { ConfigType } from '@nestjs/config';
 import { copyFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { appConfig } from '../../config/configuration';
+import { PostgresStore, type PgTransaction } from './postgres-store';
+
+/** A request's all-or-nothing change: the PostgreSQL transaction, or with JSON files the collections as they were. */
+interface Transaction {
+  pg?: PgTransaction;
+  before: Map<string, unknown[]>;
+  open: boolean;
+}
+
+/**
+ * Whether a failed request undoes its changes. Expected refusals (4xx, e.g. a wrong password counted before the 401)
+ * keep what was written, as before; anything unexpected (5xx, a crash, a database error) undoes the whole request.
+ */
+export function undoes(error: unknown): boolean {
+  return !(error instanceof HttpException && error.getStatus() < 500);
+}
 
 /**
  * Low-level JSON file access for the mock data layer.
@@ -13,22 +30,71 @@ import { appConfig } from '../../config/configuration';
  * - Changes to a collection run one at a time and are written atomically (temp file + rename).
  *
  * Only repositories use this class.
+ *
+ * With DATABASE_URL set it keeps records in PostgreSQL instead (PostgresStore); everything above then applies to the
+ * database, and the JSON files are only read once, to fill each new table. The name stays for the repositories.
+ * transaction() makes a request all-or-nothing in both modes.
  */
 @Injectable()
-export class JsonFileStore {
+export class JsonFileStore implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(JsonFileStore.name);
   private readonly cache = new Map<string, unknown[]>();
   private readonly queues = new Map<string, Promise<unknown>>();
   private readonly seedDir: string;
   private readonly runtimeDir: string;
+  private readonly pg?: PostgresStore;
+  private readonly current = new AsyncLocalStorage<Transaction>();
 
   constructor(@Inject(appConfig.KEY) config: ConfigType<typeof appConfig>) {
     this.seedDir = config.data.seedDir;
     this.runtimeDir = config.data.runtimeDir;
+    if (config.data.databaseUrl) this.pg = new PostgresStore(config.data.databaseUrl, config.data.databasePoolSize ?? 10, this.seedDir, this.runtimeDir);
+  }
+
+  async onModuleInit(): Promise<void> {
+    await this.pg?.check();
+  }
+
+  async onModuleDestroy(): Promise<void> {
+    await this.pg?.close();
+  }
+
+  /**
+   * Runs `work` all-or-nothing: if it fails unexpectedly (see undoes()), none of its changes are kept. Nested calls
+   * join the outer one. Work it starts in the background and that outlives it runs outside it.
+   */
+  async transaction<R>(work: () => Promise<R>): Promise<R> {
+    if (this.active()) return work();
+    const tx: Transaction = { pg: this.pg ? await this.pg.begin() : undefined, before: new Map(), open: true };
+    let result: R;
+    try {
+      result = await this.current.run(tx, work);
+    } catch (error) {
+      await this.end(tx, !undoes(error));
+      throw error;
+    }
+    await this.end(tx, true);
+    return result;
+  }
+
+  private active(): Transaction | undefined {
+    const tx = this.current.getStore();
+    return tx?.open ? tx : undefined;
+  }
+
+  private async end(tx: Transaction, keep: boolean): Promise<void> {
+    tx.open = false;
+    if (tx.pg) return this.pg!.finish(tx.pg, keep);
+    if (keep) return;
+    for (const [collection, records] of tx.before) {
+      await this.enqueue(collection, () => this.save(collection, records));
+      this.logger.warn(`Undid the changes to "${collection}"`);
+    }
   }
 
   /** Returns a deep copy of every record, so callers cannot change the cache by accident. */
   read<T>(collection: string): Promise<T[]> {
+    if (this.pg) return this.pg.read<T>(collection, this.active()?.pg);
     return this.enqueue(collection, async () => structuredClone(await this.load<T>(collection)));
   }
 
@@ -37,8 +103,12 @@ export class JsonFileStore {
    * Calls for the same collection never overlap, so concurrent requests cannot lose each other's changes.
    */
   mutate<T, R>(collection: string, change: (records: T[]) => { records: T[]; result: R }): Promise<R> {
+    const tx = this.active();
+    if (this.pg) return this.pg.mutate(collection, change, tx?.pg);
     return this.enqueue(collection, async () => {
       const current = await this.load<T>(collection);
+      // Saving replaces the cached list rather than changing it, so this keeps the records as they were.
+      if (tx && !tx.before.has(collection)) tx.before.set(collection, current);
       const { records, result } = change([...current]);
       await this.save(collection, records);
       return result;

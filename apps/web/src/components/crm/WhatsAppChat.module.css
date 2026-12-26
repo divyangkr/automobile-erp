@@ -65,3 +65,18 @@
   display: flex;
   justify-content: flex-end;
 }
+
+.correct {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.correct:hover {
+  text-decoration: underline;
+}

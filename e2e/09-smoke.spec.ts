@@ -8,7 +8,7 @@ import { settled, signInAs, USERS } from './support';
 
 const PAGES = [
   '/dashboard',
-  '/crm', '/crm/leads', '/crm/leads/new', '/crm/leads/LEAD-0001', '/crm/customers', '/crm/customers/CUS-0001', '/crm/follow-ups', '/crm/test-drives', '/crm/pipeline', '/crm/whatsapp',
+  '/crm', '/crm/leads', '/crm/leads/new', '/crm/leads/LEAD-0001', '/crm/customers', '/crm/customers/CUS-0001', '/crm/follow-ups', '/crm/test-drives', '/crm/pipeline', '/crm/whatsapp', '/crm/founder-notes',
   '/sales', '/sales/quotations', '/sales/quotations/new', '/sales/quotations/QTN-0001', '/sales/bookings', '/sales/bookings/BKG-0013', '/sales/deliveries',
   '/rto', '/rto/new', '/rto/REG-0001',
   '/inventory', '/inventory/catalogue', '/inventory/catalogue/new', '/inventory/catalogue/VAR-0001', '/inventory/stock', '/inventory/stock/new',

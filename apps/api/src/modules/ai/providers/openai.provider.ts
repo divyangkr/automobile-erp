@@ -13,6 +13,9 @@ export interface OpenAiResponsesApi {
   stream?(params: CreateParams, options?: { signal?: AbortSignal }): Promise<AsyncIterable<OpenAI.Responses.ResponseStreamEvent>>;
 }
 
+/** Small, cheap and good enough to match a customer's question to the founder's notes. */
+const EMBEDDING_MODEL = 'text-embedding-3-small';
+
 /** The SDK retries connection errors, 408, 409, 429 and 5xx itself, with backoff. */
 const MAX_RETRIES = 2;
 
@@ -22,6 +25,7 @@ export class OpenAiProvider implements AiProvider {
   readonly keyName = 'OPENAI_API_KEY';
   readonly models: AiModels;
   private responses?: OpenAiResponsesApi;
+  private sdk?: OpenAI;
 
   constructor(
     private readonly config: ConfigType<typeof aiConfig>,
@@ -96,6 +100,14 @@ export class OpenAiProvider implements AiProvider {
       else if (event.type === 'error') throw new AiProviderError(event.code === 'rate_limit_exceeded' ? 'rate_limited' : 'unavailable', `OpenAI stopped the reply (${event.code ?? 'no reason given'})`);
     }
     throw new AiProviderError('timeout', 'The reply from OpenAI stopped before its end');
+  }
+
+  async embed(texts: string[]): Promise<number[][]> {
+    if (texts.length === 0) return [];
+    if (!this.config.openaiApiKey) throw new AiProviderError('not_configured', 'OPENAI_API_KEY is not set');
+    this.sdk ??= new OpenAI({ apiKey: this.config.openaiApiKey, timeout: this.config.timeoutMs, maxRetries: MAX_RETRIES });
+    const response = await this.sdk.embeddings.create({ model: EMBEDDING_MODEL, input: texts });
+    return [...response.data].sort((a, b) => a.index - b.index).map((d) => d.embedding);
   }
 
   /** Created on first use, so the API starts (and the rest of the ERP works) without a key. */

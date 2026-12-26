@@ -1,6 +1,7 @@
 'use client';
 
 import { SubNav } from '@/components/ui/SubNav';
+import { useAuth } from '@/lib/auth/AuthProvider';
 
 const ITEMS = [
   { href: '/crm', label: 'Overview' },
@@ -10,9 +11,13 @@ const ITEMS = [
   { href: '/crm/follow-ups', label: 'Follow-ups' },
   { href: '/crm/test-drives', label: 'Test drives' },
   { href: '/crm/whatsapp', label: 'WhatsApp' },
-] as const;
+];
+
+/** What the founder teaches the WhatsApp assistant: administrators only. */
+const FOUNDER_NOTES = { href: '/crm/founder-notes', label: "Founder's notes" };
 
 /** Sub-navigation shown on every CRM page. */
 export function CrmNav() {
-  return <SubNav label="CRM" items={ITEMS} />;
+  const { can } = useAuth();
+  return <SubNav label="CRM" items={can('ai:write') ? [...ITEMS, FOUNDER_NOTES] : ITEMS} />;
 }

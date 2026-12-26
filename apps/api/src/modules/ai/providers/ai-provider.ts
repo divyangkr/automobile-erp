@@ -72,6 +72,8 @@ export interface AiProvider {
   isConfigured(): boolean;
   /** `onText` gets the reply's text in pieces as it is written; a provider that cannot stream ignores it. The result is the same. */
   generate(request: AiRequest, signal?: AbortSignal, onText?: (text: string) => void): Promise<AiResult>;
+  /** Embeddings: one vector per text, for search by meaning. Providers without them leave it out. */
+  embed?(texts: string[]): Promise<number[][]>;
 }
 
 /** Nest injection token for the configured provider. */

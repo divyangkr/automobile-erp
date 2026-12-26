@@ -26,6 +26,7 @@ entity (`apps/api/src/modules/<module>/<entity>.repository.ts`). The web app nev
 | `registrations.json` | `Registration` (REG-0001 to REG-0005 for BKG-0001, 0008, 0011, 0012, 0013: RC received, RC generated, pending with an objection, submitted, preparing; customer and vehicle as the booking) | `REG` |
 | `purchase-orders.json` | `PurchaseOrder` (PO-0001 and PO-0002 placed, their dispatched units are VEH-0025 to VEH-0029; PO-0003 a draft; VINs unique across vehicles and orders) | `PO` |
 | `notifications.json` | `AppNotification` (one user's message about a booking: allocation pending/needed, car allocated; empty in the seed) | `NTF` |
+| `founder-notes.json` | `FounderNote` (what the founder teaches the WhatsApp assistant: one `core` note always read, `advice` and `example` notes picked by meaning; their embeddings are kept in `.runtime/founder-note-vectors.json` (`id` = the note's), made by the API, no seed) | `FN` |
 | `whatsapp-messages.json` | `WhatsAppMessageLog` (AI-4: one row per Twilio message, for duplicates and delivery status; no message text; empty in the seed) | `WAM` + random UUID |
 
 ## How the files are used
@@ -34,6 +35,8 @@ entity (`apps/api/src/modules/<module>/<entity>.repository.ts`). The web app nev
 - On first use, the API copies each file to `mock-data/.runtime/` (git-ignored) and works on that copy, so data
   created through the app survives restarts.
 - `npm run data:reset` deletes `.runtime/` to return to the seed data. Restart the API afterwards.
+- With `DATABASE_URL` set (PostgreSQL), each table is filled once, on first use, from `.runtime/` or else the seed file;
+  after that the files are not used. `data:reset` does not reset the database.
 
 ## Conventions
 
